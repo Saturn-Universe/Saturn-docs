@@ -1,0 +1,59 @@
+# Mode 生态与容器沙箱
+
+## 官方 Mode 与外部扩展包
+
+Saturn 核心内置 `default@1` 用于通用开发；领域工作流以独立的 **Mode Bundle v1** 仓库分发：
+
+- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)**（`ctf@1`）：从核心迁出的安全竞赛扩展包，提供实时看板、按题归集记录与证据，使用 Docker 并为每个 worker 分配独立容器。
+- **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)**（`wiki-build@1` / `wiki-query@1`）：用原始资料构建本地知识库，支持审核条目，并能从查询结果追溯到原始来源。
+
+### 安装、校验与切换
+
+```bash
+# 从 Git 仓库安装（支持 --ref 指定分支或标签）
+saturn mode install https://github.com/Saturn-Universe/knowledge-wiki
+
+# 查看已安装 Mode 与本地离线校验
+saturn mode list
+saturn mode check
+
+# 启动指定 Mode
+saturn --mode wiki-build@1
+
+# 按安装目录名卸载
+saturn mode remove knowledge-wiki
+```
+
+在会话中可用 `/mode <名称>` 热切换（例如建库完成后切到 `/mode wiki-query@1`）。每个活跃 Mode 运行在独立的 Cordis Scope 中；切换到新 Mode 后，旧 Mode 独占工具的历史调用会在模型请求中自动投影为可读历史文本，同时完整保留在 SQLite 日志中。
+
+## 容器沙箱与隔离机制
+
+当 Mode 配置了 `[modes."<ref>".sandbox]` 时，工具执行会进入宿主机托管的容器沙箱层。
+
+### 支持的后端与作用域
+
+- **后端（`backend`）**：`host`、`docker`、`gvisor`、`sysbox`
+- **生命周期作用域（`scope`）**：`none` 或 `per_run_and_worker`（每个 Run 与每个 worker 独享独立容器）
+- **回退策略（`fallback_policy`）**：默认 **`fail_closed`**——容器不可用时直接阻止执行，绝不静默回退到宿主机。仅当 Mode 显式设置 `allow_host_fallback` 或 CLI 传入 `--allow-unsafe-sandbox-fallback` 时才允许回退。
+
+### 网络、挂载与资源配额
+
+| 维度 | 可配置项与默认保障 |
+| --- | --- |
+| **网络策略** | `none`（完全断网）、`internal`（指定内部网络）、`proxy`（受控代理）、`bridge`（显式放行出网） |
+| **工作区快照** | 自动跳过 `.saturn`、`.env` / `.env.*` 文件及符号链接；模型凭据始终保存在宿主机，不进入容器 |
+| **只读挂载** | 通过 `readonly_mounts` 挂载外部只读资料，容器内路径必须规范化在 `/readonly/` 下 |
+| **资源限额** | `cpus`、`memory_mb`、`pids_limit`、`disk_soft_limit_mb`、`tmpfs_size_mb` 与 `max_concurrent_containers` |
+| **重型安全场景** | 支持 `kvm = true`（`/dev/kvm` 自动探测挂载）、`cap_add = ["SYS_PTRACE"]` 与目标靶机容器 |
+| **单 GPU 透传** | 设置 `sandbox.resources.gpu_device = 0`（Docker 后端），仅主容器获得该 NVIDIA GPU，启动前自动通过离线一次性容器校验 `nvidia-smi` |
+| **离线确定性作业** | 插件可通过 `api.defineSandboxJob(...)` 在无网沙箱内运行固定二进制，并在退出后原子发布带 SHA-256 清单的持久化产物（不受沙箱 TTL 清理影响） |
+
+### 沙箱生命周期清理
+
+```bash
+saturn sandbox list
+saturn sandbox clean --older-than 24
+saturn sandbox clean --all
+```
+
+在配置中可通过 `[modes."<ref>".sandbox.retention]` 控制保留策略（`always` / `on_success` / `ttl`）。

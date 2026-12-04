@@ -1,0 +1,59 @@
+# Modes & Container Sandboxes
+
+## Official Modes & External Bundles
+
+Saturn ships with `default@1` for general development and distributes domain workflows as standalone **Mode Bundle v1** repositories:
+
+- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)** (`ctf@1`): extracted from core into a dedicated competition bundle with a live web board, per-challenge notes and evidence, and Docker isolation assigning each worker its own container.
+- **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)** (`wiki-build@1` / `wiki-query@1`): builds a local wiki from source documents with entry review and source-traceable answers.
+
+### Installing, Validating, and Switching Modes
+
+```bash
+# Install from Git (use --ref for a specific branch or tag)
+saturn mode install https://github.com/Saturn-Universe/knowledge-wiki
+
+# Inspect installed Modes and validate offline
+saturn mode list
+saturn mode check
+
+# Launch a specific Mode
+saturn --mode wiki-build@1
+
+# Uninstall by installed directory name
+saturn mode remove knowledge-wiki
+```
+
+Switch Modes inside an open session using `/mode <name>` (for example, `/mode wiki-query@1`). Each active Mode runs in its own isolated Cordis scope; calls from previous Modes to tools no longer present are automatically projected into readable historical text while preserving the original SQLite journal.
+
+## Container Sandboxes & Isolation
+
+When a Mode defines `[modes."<ref>".sandbox]`, tool execution runs inside Saturn’s host-managed sandbox layer.
+
+### Backends & Lifecycle Scopes
+
+- **Backends (`backend`)**: `host`, `docker`, `gvisor`, `sysbox`
+- **Scopes (`scope`)**: `none` or `per_run_and_worker` (dedicated container per run and per worker)
+- **Fallback Policy (`fallback_policy`)**: defaults to **`fail_closed`** — execution stops if the container backend is unavailable rather than silently falling back to the host. Host fallback requires explicit `allow_host_fallback` in the Mode or `--allow-unsafe-sandbox-fallback` on the CLI.
+
+### Networking, Mounts, and Resource Quotas
+
+| Area | Controls & Guarantees |
+| --- | --- |
+| **Networking** | `none` (offline), `internal` (named internal network), `proxy` (controlled proxy), or `bridge` (explicit outbound access) |
+| **Workspace Snapshots** | Skips `.saturn`, `.env` / `.env.*` files, and symlinks; model credentials stay strictly on the host |
+| **Read-Only Mounts** | Attach external read-only data via `readonly_mounts` (every `container_path` must normalize under `/readonly/`) |
+| **Resource Quotas** | `cpus`, `memory_mb`, `pids_limit`, `disk_soft_limit_mb`, `tmpfs_size_mb`, and `max_concurrent_containers` |
+| **Heavy Security Modes** | Supports `kvm = true` (auto-attaches `/dev/kvm`), `cap_add = ["SYS_PTRACE"]`, and isolated target service containers |
+| **Single-GPU Passthrough** | Set `sandbox.resources.gpu_device = 0` (Docker backend) to pass a single NVIDIA GPU to the main container after an offline `nvidia-smi` preflight check |
+| **Offline Sandbox Jobs** | Plugins can register fixed executables via `api.defineSandboxJob(...)` in offline sandboxes and atomically publish SHA-256-verified durable outputs that survive sandbox TTL cleanup |
+
+### Sandbox Cleanup
+
+```bash
+saturn sandbox list
+saturn sandbox clean --older-than 24
+saturn sandbox clean --all
+```
+
+Configure automatic retention per Mode via `[modes."<ref>".sandbox.retention]` (`always`, `on_success`, or `ttl`).
