@@ -14,6 +14,7 @@ const COS_T = Math.cos(TILT_Z);
 const SIN_T = Math.sin(TILT_Z);
 
 const RING_RADII = [1.38, 1.48, 1.58, 1.68, 1.92, 2.04, 2.16] as const;
+const OUTER_RING_START = 4;
 const RING_SAMPLES = 220;
 const RING_LIGHT = { x: -0.54, y: -0.42, z: 0.73 };
 const RING_LIGHT_LEN = Math.hypot(RING_LIGHT.x, RING_LIGHT.y, RING_LIGHT.z);
@@ -25,7 +26,7 @@ interface ThemePalette {
   glyphs: readonly string[];
   planetColors: readonly string[];
   fallbackBg: string;
-  ringFill: (i: number) => string;
+  ringFill: (i: number, outer: boolean) => string;
 }
 
 const THEMES: Record<'dark' | 'light', ThemePalette> = {
@@ -34,21 +35,28 @@ const THEMES: Record<'dark' | 'light', ThemePalette> = {
     diffuse: 0.85,
     limbExp: 0.35,
     glyphs: [' ', '·', ':', ';', '+', '*', '#'],
-    planetColors: ['#2b2824', '#524b41', '#857763', '#bca98d', '#e5d8c1', '#faf6ee'],
+    planetColors: ['#33251f', '#58382b', '#8b593d', '#bd8155', '#e7b584', '#ffe0af'],
     fallbackBg: '#1b1b1f',
-    ringFill: (i) =>
-      `rgba(${Math.round(92 + 153 * i)},${Math.round(82 + 151 * i)},${Math.round(68 + 142 * i)},${(0.28 + 0.7 * i).toFixed(3)})`,
+    ringFill: (i, outer) => {
+      const r = outer ? 80 + 75 * i : 109 + 136 * i;
+      const g = outer ? 109 + 82 * i : 70 + 124 * i;
+      const b = outer ? 139 + 90 * i : 51 + 108 * i;
+      return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${(0.28 + 0.7 * i).toFixed(3)})`;
+    },
   },
   light: {
     ambient: 0.3,
     diffuse: 0.7,
     limbExp: 0.32,
     glyphs: ['·', '·', ':', ';', '+', '*', '#'],
-    planetColors: ['#9f8665', '#8a6f4d', '#735736', '#5b3f20', '#3f2810', '#1f1206'],
+    planetColors: ['#a87c59', '#a36c46', '#985731', '#874521', '#753716', '#642e0f'],
     fallbackBg: '#ffffff',
-    ringFill: (i) => {
+    ringFill: (i, outer) => {
       const ink = clamp(0.28 + 0.72 * i, 0, 1);
-      return `rgba(${Math.round(142 - 96 * ink)},${Math.round(100 - 70 * ink)},${Math.round(54 - 40 * ink)},${(0.32 + 0.64 * ink).toFixed(3)})`;
+      const r = outer ? 114 - 64 * ink : 177 - 80 * ink;
+      const g = outer ? 146 - 52 * ink : 115 - 64 * ink;
+      const b = outer ? 174 - 41 * ink : 73 - 45 * ink;
+      return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${(0.32 + 0.64 * ink).toFixed(3)})`;
     },
   },
 };
@@ -87,7 +95,7 @@ function buildRingLayers(ringPhase: number): RingPoint[][] {
       const shimmer = i % 17 === 0 ? 1.12 : 1.0;
       return {
         pt,
-        brightness: clamp(shadowFactor * sunBias * (layer < 4 ? 0.9 : 0.74) * shimmer, 0, 1),
+        brightness: clamp(shadowFactor * sunBias * (layer < OUTER_RING_START ? 0.9 : 0.74) * shimmer, 0, 1),
         radius: i % 17 === 0 ? 1.12 : 0.86,
       };
     }),
@@ -156,20 +164,21 @@ onMounted(() => {
     };
 
     const layers = buildRingLayers(ringPhase);
-    const rear: Array<{ x: number; y: number; i: number; radius: number }> = [];
-    const front: Array<{ x: number; y: number; i: number; radius: number }> = [];
+    const rear: Array<{ x: number; y: number; i: number; radius: number; outer: boolean }> = [];
+    const front: typeof rear = [];
 
-    for (const layer of layers) {
+    for (const [index, layer] of layers.entries()) {
+      const outer = index >= OUTER_RING_START;
       for (const { pt, brightness, radius } of layer) {
         const p = project(rotate(pt));
         const depthEase = 0.44 + 0.56 * (0.5 + 0.5 * Math.tanh(p.z * 0.85));
-        (p.z < 0 ? rear : front).push({ x: p.x, y: p.y, i: depthEase * brightness, radius });
+        (p.z < 0 ? rear : front).push({ x: p.x, y: p.y, i: depthEase * brightness, radius, outer });
       }
     }
 
     const paintRings = (pts: typeof rear) => {
-      for (const { x, y, i, radius } of pts) {
-        ctx.fillStyle = palette.ringFill(i);
+      for (const { x, y, i, radius, outer } of pts) {
+        ctx.fillStyle = palette.ringFill(i, outer);
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, TAU);
         ctx.fill();
