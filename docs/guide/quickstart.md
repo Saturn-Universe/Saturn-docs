@@ -73,9 +73,10 @@ pnpm link:cli
 ## 3. 验证与升级
 
 ```bash
-saturn --version    # 查看当前版本
-saturn doctor       # 检查 Node、配置、凭证与已安装 Mode 包
-saturn update       # 检查并安装最新版本（TUI 内可用 /update）
+saturn --version              # 查看当前版本
+saturn doctor                 # 检查 Node、配置、凭证与已安装 Mode 包
+saturn provider test --vision # 发送合成图片验证当前模型的视觉输入能力
+saturn update                 # 检查并安装最新版本（TUI 内可用 /update）
 ```
 
 如需管理多个同类型服务商实例，可用 `saturn provider add --name <实例名>` 创建，用 `saturn provider rename <旧名> <新名>` 重命名并自动保留密钥引用。

@@ -57,6 +57,31 @@ models = ["example-model"]
 # allow_fake_ip = true               # 允许 DNS 解析到 198.18.0.0/15（TUN Fake-IP）
 ```
 
+## 严格出站代理与 Worker 独立预算示例
+
+```toml
+[modes."code-audit@1".worker]
+provider_id = "example"
+model_id = "example-model"
+max_total_tokens = 120000            # 单 Worker 独立 Token 预算（0 = 不单独限制，仍受 Run 上限约束）
+max_turns = 20                       # 单 Worker 独立 Turn 上限
+
+[modes."code-audit@1".sandbox]
+backend = "docker"
+scope = "per_run_and_worker"
+image = "saturn-sandbox:latest"
+network = "strict_proxy"             # "none" | "internal" | "proxy" | "strict_proxy" | "bridge"
+fallback_policy = "fail_closed"
+
+[modes."code-audit@1".sandbox.strict_proxy]
+allowed_destinations = ["packages.example.com:443", "status.example.com:80"]
+# image = "saturn-sandbox:latest"    # 须具备 Python 3.11+
+
+# 如使用普通 `network = "proxy"` 访问 Linux 宿主机代理，可配置宿主机网关映射：
+# [modes."code-audit@1".sandbox.extra_hosts]
+# "host.docker.internal" = "host-gateway"
+```
+
 ## 重型安全沙箱 Mode 示例
 
 ```toml

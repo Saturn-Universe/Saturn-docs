@@ -71,9 +71,10 @@ pnpm link:cli
 ## 3. Diagnostics & Self-Update
 
 ```bash
-saturn --version    # Check installed version
-saturn doctor       # Verify Node, config, credentials, and installed Mode bundles
-saturn update       # Check for and install CLI updates (or /update in TUI)
+saturn --version              # Check installed version
+saturn doctor                 # Verify Node, config, credentials, and installed Mode bundles
+saturn provider test --vision # Send a synthetic image to verify multimodal vision input
+saturn update                 # Check for and install CLI updates (or /update in TUI)
 ```
 
 To keep multiple named provider instances, use `saturn provider add --name <alias>` and `saturn provider rename <old> <new>` (preserving credential references).

@@ -84,7 +84,7 @@ auto_approve_tools = ["audit_record_finding"]
 backend = "docker"                # "host" | "docker" | "gvisor" | "sysbox"
 scope = "per_run_and_worker"      # "none" | "per_run_and_worker"
 image = "saturn-sandbox:latest"
-network = "none"                  # "none" | "internal" | "proxy" | "bridge"
+network = "none"                  # "none" | "internal" | "proxy" | "strict_proxy" | "bridge"
 fallback_policy = "fail_closed"   # "fail_closed" | "allow_host_fallback"
 
 [[modes."code-audit@1".sandbox.readonly_mounts]]
@@ -105,9 +105,38 @@ ttl_hours = 24
 
 External prompt files (`instructions_file` / `text_file`) resolve relative to `mode.toml`, must be regular `.md` files inside the bundle, and may contain up to 16 KiB of valid UTF-8.
 
-### Runtime Tuning & Team Orchestration
+### Container Proxies, CA Mounts & Strict Egress (`strict_proxy`)
 
-Modes can also define `[modes."<ref>".limits]`, `[modes."<ref>".retry]`, `[modes."<ref>".compaction]`, and `[modes."<ref>".team]`:
+- **Ordinary proxy (`network = "proxy"`)**: The sandbox keeps its configured Docker network (default `bridge`) and receives both lowercase and uppercase HTTP/HTTPS proxy variables from `proxy_url`. To reach a proxy running on a Linux Docker host, opt in to Docker's host gateway mapping via `extra_hosts`:
+
+```toml
+[modes."code-audit@1".sandbox]
+backend = "docker"
+scope = "per_run_and_worker"
+network = "proxy"
+proxy_url = "http://host.docker.internal:8888"
+
+[modes."code-audit@1".sandbox.extra_hosts]
+"host.docker.internal" = "host-gateway"
+```
+
+- **Dynamic plugin provider (`registerSandboxConfigProvider`)**: Trusted Mode plugins can register a resolver in `setup(api)` with `scope: 'run'` (per-Run port) or `scope: 'session'` (reused within the Session) returning `proxyUrl`, `/readonly/` CA mounts, and env vars (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`). Precedence is `run` > `session` > static Mode config.
+- **Strict allowlisted egress (`network = "strict_proxy"`)**: Requires Docker Engine 28+ (internal bridge with isolated gateway mode) and Python 3.11+ in the proxy image. Workloads join an isolated internal bridge without a default route; only a Saturn-managed proxy bridges outbound traffic and permits HTTP/HTTPS CONNECT to exact `host:port` entries in `allowed_destinations`. If the proxy exits, direct egress remains blocked.
+
+```toml
+[modes."code-audit@1".sandbox]
+backend = "docker"
+scope = "per_run_and_worker"
+network = "strict_proxy"
+
+[modes."code-audit@1".sandbox.strict_proxy]
+allowed_destinations = ["packages.example.com:443", "status.example.com:80"]
+# image = "saturn-sandbox:latest"
+```
+
+### Runtime Tuning, Worker Routing & Team Orchestration
+
+Modes can also define `[modes."<ref>".limits]`, `[modes."<ref>".retry]`, `[modes."<ref>".compaction]`, `[modes."<ref>".worker]`, and `[modes."<ref>".team]`:
 
 ```toml
 [modes."code-audit@1".limits]
@@ -116,6 +145,12 @@ stream_idle_timeout_ms = 30000
 request_total_timeout_ms = 180000
 shell_timeout_ms = 60000
 max_parallel_tools = 4
+
+[modes."code-audit@1".worker]
+provider_id = "local"
+model_id = "small"
+max_total_tokens = 12000
+max_turns = 2
 
 [modes."code-audit@1".team]
 max_depth = 1
@@ -126,7 +161,7 @@ worker_soft_checkpoint_ms = 900000
 default_preset = "audit-review"
 ```
 
-- Each member in `spawn_team` may set `modeRef` to inherit a different Mode's prompts, tools, plugins, and budgets within parent Run limits; its Cordis scope reference is released automatically when the worker ends.
+- Each member in `spawn_team` or a TOML preset may set `modeRef`, `providerId` / `modelId`, and independent `limits` (`maxTotalTokens` / `maxTurns`, where `0` lifts that worker cap while Run-wide limits still apply). Saturn freezes each worker's route, Provider binding, and budgets at admission, restores them across Host restarts, and releases its Cordis scope reference when the worker ends.
 - **Key invariants**:
   - Do not duplicate `instructions`, `allowed_tools`, or `denied_tools` at both top-level and nested Mode tables.
   - `read_only_tools` and `auto_approve_tools` must be subsets of `allowed_tools`.
@@ -148,7 +183,18 @@ default_preset = "audit-review"
 | `registerContextProvider(provider, options?)` | Injects prompt or background sections during context assembly |
 | `registerHook(hook, options?)` | Registers `RuntimeHooks` (such as `evaluateToolPermission`) |
 | `defineSandboxJob(spec)` | Binds an in-image executable for deterministic offline sandbox jobs |
+| `registerSandboxConfigProvider(provider)` | Dynamically provides `run`/`session`-scoped sandbox proxy, `/readonly/` CA mounts, and env vars |
+| `queryToolExecutions(query?)` | Pages redacted settled tool execution records and artifact refs for the current Run (default 20, max 50) |
+| `registerCompletionGuard(id, guard)` | Evaluates whether a Run can finish (`allow`), wait (`wait`), or admit a follow-up Coordinator turn (`continue`) |
+| `bindCoordinatorWake(runId?)` | Captures a wake handle from a Run callback to wake the Coordinator when external state changes |
+| `createBoardActionGrant(runId)` | Mints a short-lived Run-scoped grant for authenticated `board.action` requests |
 | `onDispose(cleanup)` | Registers async cleanup invoked on plugin deactivation or Host shutdown |
+
+### Tool Permissions, Operator Requests & Completion Guards
+
+- **Tool permissions & settled records**: `evaluateToolPermission(request, permission)` receives deep-frozen validated tool `arguments` plus `agentSessionId`, `memberId`, and `role`, and may return `ask` or `deny` to tighten permissions. Call `await api.queryToolExecutions?.({ agentSessionId, limit })` inside a Run callback to inspect redacted settled tool calls in settlement order.
+- **Durable operator requests (`ask_operator`)**: Supports `text`, `choice` (with `{ id, label }` options), and `external` requests. Pauses the caller's turn, releases its worker slot, survives Host restarts, and resumes the originating turn once answered via `/respond <request-id> text|choice|done|cancel` or remote `operator.respond`.
+- **Completion guards**: `api.registerCompletionGuard(id, check)` runs when a Run is about to complete normally and returns `{ kind: 'allow' }`, `{ kind: 'wait', reason }`, or `{ kind: 'continue', reason, input }`. Pair with `api.bindCoordinatorWake()` captured during a Run callback to wake the Coordinator when external conditions settle.
 
 ## 4. Offline Sandbox Jobs & Durable Outputs
 

@@ -16,7 +16,7 @@ saturn update          # 检查并安装最新版本
 
 | 命令组 | 常用子命令 | 说明 |
 | --- | --- | --- |
-| `saturn provider` | `add` · `list` · `use` · `test` · `rename` · `remove` | 管理 AI 服务商、多实例重命名与默认模型 |
+| `saturn provider` | `add` · `list` · `use` · `test [--vision] [--json]` · `rename` · `remove` | 管理 AI 服务商、视觉输入测试、多实例重命名与默认模型 |
 | `saturn config` | `init` · `show` · `check` | 初始化、查看与校验 `~/.saturn/config.toml` |
 | `saturn mode` | `list` · `check [path]` · `install <dir\|git-url>` · `remove <name>` | 管理本地与 Git 安装的 Mode Bundle v1 |
 | `saturn skill` | `list` · `add <path\|git\|github:...>` · `remove <name>` | 管理用户级 / 项目级 Agent Skills |
@@ -46,6 +46,7 @@ saturn update          # 检查并安装最新版本
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | 查看或开关当前会话的 Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | 查看与管理 MCP 服务及工作区信任 |
 | `/steer <消息>`（或运行中直接输入并按 `Enter`） | 运行中实时纠偏 |
+| `/respond <request-id> <text\|choice\|done\|cancel>` | 回应或取消当前运行的人工请求（`ask_operator`） |
 | `/btw <问题>` | 零污染旁白提问（不写入历史） |
 | `/board` | 显示当前 Mode 插件提供的 Web 看板地址 |
 | `/usage` | 查看上下文占用、Token、速率与花费 |

@@ -16,7 +16,7 @@ saturn update          # Check for and install CLI updates
 
 | Group | Common Actions | Description |
 | --- | --- | --- |
-| `saturn provider` | `add` · `list` · `use` · `test` · `rename` · `remove` | Manage AI providers, named instances, and default model |
+| `saturn provider` | `add` · `list` · `use` · `test [--vision] [--json]` · `rename` · `remove` | Manage AI providers, vision testing, named instances, and default model |
 | `saturn config` | `init` · `show` · `check` | Initialize, inspect, and validate `~/.saturn/config.toml` |
 | `saturn mode` | `list` · `check [path]` · `install <dir\|git-url>` · `remove <name>` | Manage local and Git-installed Mode Bundle v1 packages |
 | `saturn skill` | `list` · `add <path\|git\|github:...>` · `remove <name>` | Manage user and project Agent Skills |
@@ -46,6 +46,7 @@ Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | Inspect or toggle active Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
 | `/steer <text>` (or type & press `Enter` while active) | Steer an active run live |
+| `/respond <request-id> <text\|choice\|done\|cancel>` | Answer or cancel a durable operator request (`ask_operator`) |
 | `/btw <question>` | Ask a side question without polluting history |
 | `/board` | Show the active Mode plugin’s web board URL |
 | `/usage` | Inspect context window usage, tokens, rate, and estimated cost |

@@ -5,10 +5,6 @@ hero:
   name: Saturn
   text: Every security framework can be a Mode.
   tagline: A local multi-agent runtime for security and engineering workflows. Package prompts, tools, container sandboxes, and web boards into installable Modes on Cordis.
-  image:
-    light: /assets/saturn-pixel-light.svg
-    dark: /assets/saturn-pixel-dark.svg
-    alt: Saturn
   actions:
     - theme: brand
       text: 3-Minute Quickstart
@@ -22,11 +18,11 @@ hero:
 
 features:
   - title: Everything is a Mode · Built on Cordis
-    details: Bundle prompts, toolsets, container images, team quotas, permission policies, and web boards into Mode Bundle v1 packages that switch cleanly in isolated Cordis scopes.
-  - title: Container & Offline Sandboxes
-    details: Run on Docker, gVisor, or Sysbox with fail_closed protection by default. Supports per-worker containers, single-GPU passthrough, and deterministic offline plugin jobs.
-  - title: Parallel Agents & SQLite Recovery
-    details: Coordinate subagents with compressed, deduplicated SQLite EventLogs. Enjoy fast read-only snapshot /resume, plain-Enter live steering, and side questions with /btw.
+    details: Bundle prompts, toolsets, container images, per-worker model routing and budgets, completion guards, and web boards into Mode Bundle v1 packages that switch cleanly in isolated Cordis scopes.
+  - title: Container Isolation & Strict Egress
+    details: Run on Docker, gVisor, or Sysbox with fail_closed protection by default. Supports strict_proxy allowlisted egress, dynamic plugin proxy & CA mounts, single-GPU passthrough, and offline deterministic jobs.
+  - title: Multimodal & Durable Recovery
+    details: Built-in view_image vision and MCP image inputs backed by compressed SQLite EventLogs. Enjoy fast read-only /resume, occupied session reattach, live Enter steering, /btw, and restart-safe ask_operator / /respond.
   - title: Role-Based Remote Workbench
-    details: Publish a workspace gateway via saturn serve with observer, collaborator, and lead roles, scoped session/subagent allowlists, remote approvals, and independent audit logs.
+    details: Publish a workspace gateway via saturn serve with observer, collaborator, and lead roles, scoped allowlists, remote approvals & operator responses, Run-scoped board actions (board.action), and audit logs.
 ---

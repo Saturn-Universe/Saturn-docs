@@ -4,8 +4,8 @@
 
 Saturn 核心内置 `default@1` 用于通用开发；领域工作流以独立的 **Mode Bundle v1** 仓库分发：
 
-- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)**（`ctf@1`）：从核心迁出的安全竞赛扩展包，提供实时看板、按题归集记录与证据，使用 Docker 并为每个 worker 分配独立容器。
-- **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)**（`wiki-build@1` / `wiki-query@1`）：用原始资料构建本地知识库，支持审核条目，并能从查询结果追溯到原始来源。
+- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)**（`ctf@1`）：从核心迁出的安全竞赛扩展包，提供 3D 实时看板、按题归集记录与证据、CTFd / GZCTF / CTF Plus 平台联动以及与 `knowledge-wiki` 的自动脱敏沉淀闭环；使用 Docker 并为每个 worker 分配独立容器。
+- **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)**（`wiki-build@1` / `wiki-query@1` / `wiki-verify@1` / `wiki-dream@1`）：用原始资料构建本地知识库，支持双阶段审核与定期自整理，并能从查询结果追溯到原始来源。
 
 ### 安装、校验与切换
 
@@ -40,10 +40,11 @@ saturn mode remove knowledge-wiki
 
 | 维度 | 可配置项与默认保障 |
 | --- | --- |
-| **网络策略** | `none`（完全断网）、`internal`（指定内部网络）、`proxy`（受控代理）、`bridge`（显式放行出网） |
+| **网络策略** | `none`（完全断网）、`internal`（指定内部网络）、`proxy`（常规代理，支持 `extra_hosts` 映射宿主机网关）、`strict_proxy`（严格白名单出站：要求 Docker Engine 28+，工作容器仅接入无默认路由的隔离网桥，由 Saturn 托管代理容器按精确 `host:port` 白名单放行 HTTP/HTTPS CONNECT，代理退出则直连仍被阻断）、`bridge`（显式放行出网） |
+| **动态代理与 CA 挂载** | 可信 Mode 插件可通过 `api.registerSandboxConfigProvider` 按 `run` 或 `session` 作用域动态注入代理端口、`/readonly/` CA 证书挂载与 `SSL_CERT_FILE` 等环境变量 |
 | **工作区快照** | 自动跳过 `.saturn`、`.env` / `.env.*` 文件及符号链接；模型凭据始终保存在宿主机，不进入容器 |
 | **只读挂载** | 通过 `readonly_mounts` 挂载外部只读资料，容器内路径必须规范化在 `/readonly/` 下 |
-| **资源限额** | `cpus`、`memory_mb`、`pids_limit`、`disk_soft_limit_mb`、`tmpfs_size_mb` 与 `max_concurrent_containers` |
+| **资源限额与 Worker 预算** | 沙箱支持 `cpus`、`memory_mb`、`pids_limit`、`disk_soft_limit_mb`、`tmpfs_size_mb` 与 `max_concurrent_containers`；Mode 还可通过 `[modes."<ref>".worker]` 为子代理单独指定模型路由与独立 `max_total_tokens` / `max_turns` 预算 |
 | **重型安全场景** | 支持 `kvm = true`（`/dev/kvm` 自动探测挂载）、`cap_add = ["SYS_PTRACE"]` 与目标靶机容器 |
 | **单 GPU 透传** | 设置 `sandbox.resources.gpu_device = 0`（Docker 后端），仅主容器获得该 NVIDIA GPU，启动前自动通过离线一次性容器校验 `nvidia-smi` |
 | **离线确定性作业** | 插件可通过 `api.defineSandboxJob(...)` 在无网沙箱内运行固定二进制，并在退出后原子发布带 SHA-256 清单的持久化产物（不受沙箱 TTL 清理影响） |

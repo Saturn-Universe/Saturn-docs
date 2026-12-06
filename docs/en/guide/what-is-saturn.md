@@ -28,7 +28,7 @@ Saturn is a local multi-agent runtime for security and engineering workflows. Us
 | --- | --- | --- |
 | **Skill** | Markdown instruction playbook (`SKILL.md`) | Reusable analysis steps, coding conventions, or checklists loaded on demand |
 | **MCP** | External tool server (stdio / Streamable HTTP) | Connecting existing databases, documentation indexes, or APIs |
-| **Plugin** | In-process Cordis extension running inside Host | Registering custom tools, permission hooks, context providers, web boards, or offline sandbox jobs |
+| **Plugin** | In-process Cordis extension running inside Host | Registering custom tools, permission hooks, completion guards, dynamic sandbox proxies, context providers, web boards, or offline sandbox jobs |
 | **Mode** | Self-contained workflow packaging prompts, plugins, sandbox policies, team quotas, and boards | Delivering complete domain workflows such as `default@1`, `ctf@1`, or `wiki-build@1` |
 
 In short: pick a `--mode` for daily work, add **Skills / MCP** for quick capabilities, and build a **Mode** to package an end-to-end workflow.

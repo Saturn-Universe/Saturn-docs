@@ -7,9 +7,9 @@ One gateway exposes one workspace. Members inspect authorized sessions, agents, 
 | Action | `observer` | `collaborator` | `lead` |
 | --- | :---: | :---: | :---: |
 | Inspect authorized sessions, history, runs, pending approvals, and outcomes | ✓ | ✓ | ✓ |
-| Create sessions, submit runs, message agents, follow up, and steer | | ✓ | ✓ |
+| Create sessions, submit runs, message agents, follow up, steer, and submit `planner_hint` via authorized boards | | ✓ | ✓ |
 | Ask private `/btw` questions | | ✓ | ✓ |
-| Approve, deny, cancel, or resume runs | | | ✓ |
+| Approve, deny, answer `/respond` operator requests, stop workers via authorized boards, cancel, or resume runs | | | ✓ |
 | Manage member scopes, devices, or audit logs | Gateway host | Gateway host | Gateway host |
 
 Except for `/btw`, remote writes must pass the `remote_write` check for the actual session and target Mode. Once a session allowlist is enabled for a member, remote users can only access granted sessions while a local admin creates and authorizes new sessions.
@@ -42,7 +42,7 @@ saturn --remote lab --session SESSION_ID
 
 - **Browsing & Following**: `/sessions` lists sessions, `/open ID` loads history, `/agents` and `/agent ID` switch agents. Opening an active session follows progress automatically; `/follow RUN_ID` attaches to a specific run. Reconnects preserve the read cursor. `/exit` disconnects. Loopback web board URLs returned by the server are hidden automatically.
 - **Collaborative Writing (`collaborator` / `lead`)**: `/new <title>` creates a session and plain input submits tasks to the main agent. Switching to a subagent sends formal messages to that thread (queued while busy; resumed when allowed). Use `/steer <text>` to redirect work, `/btw <question>` for private tool-free side questions, and `/followup <text>` after completion to start a follow-up referencing thread history. `[member]` attribution in history comes from the verified device identity.
-- **Approvals & Run Control (`lead`)**: When paused for tool approval, use `/approve APPROVAL_ID` or `/deny APPROVAL_ID`, and control runs with `/cancel [RUN_ID]` or `/resume [RUN_ID]`. All authorized roles can view approval outcomes and who decided them.
+- **Approvals & Run Control (`lead`)**: When paused for tool approval, use `/approve APPROVAL_ID` or `/deny APPROVAL_ID`. To answer durable `ask_operator` requests, use `/respond <request-id> text <answer>`, `/respond <request-id> choice <option-id>`, `/respond <request-id> done`, or `/respond <request-id> cancel`. Control runs with `/cancel [RUN_ID]` or `/resume [RUN_ID]`. All authorized roles can view approval outcomes and who decided them.
 
 ### CLI Targeted Steering & Non-Interactive Login
 
@@ -110,5 +110,6 @@ Run `whoami /user` in each account to obtain their SIDs. Run `saturn host C:\Sat
 - **Commands**: `POST /v1/commands` accepts the standard protocol envelope with per-request `requestId` and idempotent `commandId`:
   - Read allowlist: `workspace.query`, `host.status`, `session.list`, `session.query`, `session.history`, `session.history.message`, `session.usage`, `run.query`, `run.progress`, `run.timeline`, `team.query`, `team.inbox`, `surface.query`, `context.query`.
   - Write (`collaborator` / `lead`): `session.create`, `run.submit`, `agent.message`, `agent.followup`, `run.steer`, `session.btw`.
-  - Control (`lead` only): `tool.approval.resolve`, `run.cancel`, `run.resume`.
+  - Control (`lead` only): `tool.approval.resolve`, `operator.respond` (`runId`, `requestId`, and structured response — e.g. `{ kind: "external_complete" }` for external actions), `run.cancel`, `run.resume`.
+  - Board actions (`board.action`): Modes with remote write enabled can mint short-lived Run-scoped grants via `api.createBoardActionGrant(runId)` and submit `board.action` with `{ runId, grant, action }` using an authenticated user's Bearer token (`lead`: `approval` or `stop_worker`; `collaborator` / `lead`: `planner_hint`). Host verifies Run, session, and target scopes and records the acting user in the event log.
 - **Limits & Transport**: 16 KiB max body, 1,200 requests/min per authenticated device, IP-bucketed rate limits on exchange/auth failures (`429` retry). Non-loopback bindings require TLS unless `--unsafe-http` is explicitly set; the official CLI only sends tokens over HTTPS or loopback HTTP.

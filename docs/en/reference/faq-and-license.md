@@ -19,7 +19,7 @@ docker tag ghcr.io/saturn-universe/saturn/saturn-sandbox:latest saturn-sandbox:l
 
 ### 3. How do I diagnose setup or Mode issues?
 
-Run `saturn doctor` to inspect Node.js, config files, credentials, and installed Mode bundles. To validate an unpacked local Mode bundle offline, run `saturn mode check <directory>`.
+Run `saturn doctor` to inspect Node.js, config files, credentials, and installed Mode bundles. Run `saturn provider test --vision` to verify multimodal image input, or `saturn mode check <directory>` to validate an unpacked local Mode bundle offline.
 
 ## Security Isolation & Trust Boundaries
 
@@ -28,8 +28,8 @@ Run `saturn doctor` to inspect Node.js, config files, credentials, and installed
 | **Container isolation** | Supports Docker, gVisor, and Sysbox; `per_run_and_worker` isolates each worker in its own container. Supports single-GPU passthrough on the main container and offline deterministic plugin jobs. |
 | **Host fallback** | Defaults to `fail_closed`. Host fallback is permitted only when configured in the Mode or explicitly passed via `--allow-unsafe-sandbox-fallback`. |
 | **Workspace snapshots** | Skips `.saturn`, `.env` / `.env.*`, and symlinks; model credentials remain on the host. |
-| **Quotas, networking & MCP** | Caps team concurrency and container CPU/memory/PID/disk limits; project `.mcp.json` requires explicit `saturn mcp trust`. |
-| **Remote access & governance** | Supports two low-privilege OS accounts isolating Gateway and Host, storing only SHA-256 digests of device tokens. External Modes default to read-only remotely unless `remote_write = true` is explicitly configured. |
+| **Quotas, networking & MCP** | Caps team concurrency, per-worker budgets, and container CPU/memory/PID/disk limits; networking supports `none`, `internal`, `proxy`, `strict_proxy` (isolated bridge + managed allowlist proxy; direct egress remains blocked if proxy exits), and `bridge`; project `.mcp.json` requires explicit `saturn mcp trust`. |
+| **Remote access & governance** | Supports two low-privilege OS accounts isolating Gateway and Host, storing only SHA-256 digests of device tokens. External Modes default to read-only remotely unless `remote_write = true` is explicitly configured; board actions require short-lived Run-scoped grants (`board.action`) with per-user event attribution. |
 
 ## Responsible Use
 

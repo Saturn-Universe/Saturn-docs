@@ -7,9 +7,9 @@
 | 操作 | `observer` | `collaborator` | `lead` |
 | --- | :---: | :---: | :---: |
 | 查看授权会话、历史和运行，查看待审批及最终处理人 | ✓ | ✓ | ✓ |
-| 创建会话、派发任务、向代理发言、发起后续任务、纠偏 | | ✓ | ✓ |
+| 创建会话、派发任务、向代理发言、发起后续任务、纠偏、授权看板提交 `planner_hint` | | ✓ | ✓ |
 | 使用临时 `/btw` | | ✓ | ✓ |
-| 批准、拒绝、取消或恢复运行 | | | ✓ |
+| 批准、拒绝、回应 `/respond` 人工请求、授权看板停用 Worker、取消或恢复运行 | | | ✓ |
 | 管理成员范围、设备或审计 | 需登录网关主机 | 需登录网关主机 | 需登录网关主机 |
 
 除 `/btw` 外，远程写入须通过实际会话及目标 Mode 的 `remote_write` 检查。会话白名单启用后，远程成员只能操作已授权会话，由本机管理员创建新会话并授权。
@@ -42,7 +42,7 @@ saturn --remote lab --session SESSION_ID
 
 - **浏览与跟踪**：`/sessions` 列出会话，`/open ID` 打开历史，`/agents` 和 `/agent ID` 切换代理。打开正在运行的会话会自动跟随进度，`/follow RUN_ID` 可观察指定任务。连接中断时保留已读游标并重试。`/exit` 断开当前客户端。服务器返回的回环看板地址会自动隐藏。
 - **协作写入（`collaborator` / `lead`）**：用 `/new 标题` 创建会话，输入正文向主代理派任务。切换到子代理后，直接输入会向同一线程发送正式消息（忙碌子代理按队列接收，等待中的子代理在允许恢复时继续）。用 `/steer 正文` 纠偏，用 `/btw 问题` 私下提问（不使用工具，不写入共享历史）。目标结束后，`/followup 正文` 会引用该线程历史创建新任务。历史和进度里的 `[成员名]` 来自已验证的设备身份。
-- **审批与控制（`lead`）**：运行暂停等待工具审批时，客户端显示审批 ID。使用 `/approve APPROVAL_ID` 或 `/deny APPROVAL_ID`，也可以用 `/cancel [RUN_ID]` 或 `/resume [RUN_ID]` 控制运行（省略运行 ID 时使用当前会话的运行）。所有角色都能看到已授权运行的审批结果和处理人。
+- **审批与控制（`lead`）**：运行暂停等待工具审批时，客户端显示审批 ID，使用 `/approve APPROVAL_ID` 或 `/deny APPROVAL_ID` 处理；收到 Agent 发起的 `ask_operator` 人工请求时，使用 `/respond <request-id> text <回答>`、`/respond <request-id> choice <选项ID>`、`/respond <request-id> done` 或 `/respond <request-id> cancel` 回应；也可以用 `/cancel [RUN_ID]` 或 `/resume [RUN_ID]` 控制运行（省略运行 ID 时使用当前会话的运行）。所有角色都能看到已授权运行的审批结果和处理人。
 
 ### 命令行定向纠偏与无人值守登录
 
@@ -127,6 +127,7 @@ Host 仅在专用网关管道上向网关 SID 授予读取、写入管道数据�
 
 - **读取白名单命令**：`workspace.query`、`host.status`、`session.list`、`session.query`、`session.history`、`session.history.message`、`session.usage`、`run.query`、`run.progress`、`run.timeline`、`team.query`、`team.inbox`、`surface.query` 和 `context.query`。调用方通过 `run.progress.after` 传递上次成功消费的 `cursor`。
 - **协作写入命令（`collaborator` / `lead`）**：`session.create`、`run.submit`、`agent.message`、`agent.followup`、`run.steer` 和 `session.btw`。`run.submit` 只接受 `sessionId` 与纯文本 `content`，使用服务器发布的工作区和配置。`agent.message` 需要 `runId`、`agentSessionId` 和 `content`。`run.steer` 可以使用 `memberId` 或 `agentSessionId` 指定目标。角色或作用域不允许时返回 HTTP 403。
-- **控制与审批命令（仅 `lead`）**：`tool.approval.resolve`、`run.cancel` 和 `run.resume`。审批命令接收 `decision: { approvalId, toolCallId, approved, reason }` 和可选的 `resume`（设置 `resume: false` 可将恢复留给后续命令）。服务端记录 `decidedBy` 和 `decidedAt`。同一成员以相同 `commandId` 重试相同决定会得到原回执；另一位 `lead` 已先提交有效决定时，响应返回 `outcome: "already_processed"` 并携带实际结果。
+- **控制与审批命令（仅 `lead`）**：`tool.approval.resolve`、`operator.respond`、`run.cancel` 和 `run.resume`。审批命令接收 `decision: { approvalId, toolCallId, approved, reason }` 和可选的 `resume`（设置 `resume: false` 可将恢复留给后续命令）；`operator.respond` 接收 `runId`、`requestId` 及结构化响应（外部操作完成时传 `{ kind: "external_complete" }`）。服务端记录 `decidedBy` 和 `decidedAt`。同一成员以相同 `commandId` 重试相同决定会得到原回执；另一位 `lead` 已先提交有效决定时，响应返回 `outcome: "already_processed"` 并携带实际结果。
+- **看板操作（`board.action`）**：启用远端写入的 Mode 插件可在 Run 回调中调用 `api.createBoardActionGrant(runId)`。插件在服务端保管短期授权，并携带已认证用户的设备 Bearer 凭据向网关提交 `board.action`（看板地址通过 `reportStatus({ boardUrl })` 单独上报）。命令包含 `runId`、`grant` 和 `action`：`lead` 可提交 `{ kind: "approval", approvalId, toolCallId, approved, reason }` 或 `{ kind: "stop_worker", memberId, reason }`；`collaborator` 和 `lead` 可提交 `{ kind: "planner_hint", agentSessionId, content }`。Host 校验当前 Run、会话和目标权限并在事件中记录执行操作的用户；插件卸载或授权过期后须重新取得授权。
 - **投递与幂等语义**：正式消息和纠偏在 SQLite 提交后返回已接收，写入目标上下文后变为已送达，目标先结束则为未送达。断线后使用相同 `commandId`、目标和原文重试可查回原回执；同一成员复用 `commandId` 修改命令会收到 `IDEMPOTENCY_CONFLICT`。
 - **限流与传输安全**：请求体上限为 `16 KiB`，鉴权成功后每台设备每分钟最多 `1200` 次请求，邀请码兑换和鉴权失败按来源 IP 分桶，客户端应对 `429` 延迟重试。非回环监听需要 TLS，运维人员可通过 `--unsafe-http` 显式开启明文监听。官方 CLI 只向 HTTPS 或回环 HTTP 发送凭据。

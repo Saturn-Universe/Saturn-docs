@@ -57,6 +57,31 @@ models = ["example-model"]
 # allow_fake_ip = true               # Allow DNS-resolved 198.18.0.0/15 (TUN Fake-IP)
 ```
 
+## Strict Egress Proxy & Per-Worker Budget Example
+
+```toml
+[modes."code-audit@1".worker]
+provider_id = "example"
+model_id = "example-model"
+max_total_tokens = 120000            # Independent per-worker token budget (0 = unlimited within Run cap)
+max_turns = 20                       # Independent per-worker turn budget
+
+[modes."code-audit@1".sandbox]
+backend = "docker"
+scope = "per_run_and_worker"
+image = "saturn-sandbox:latest"
+network = "strict_proxy"             # "none" | "internal" | "proxy" | "strict_proxy" | "bridge"
+fallback_policy = "fail_closed"
+
+[modes."code-audit@1".sandbox.strict_proxy]
+allowed_destinations = ["packages.example.com:443", "status.example.com:80"]
+# image = "saturn-sandbox:latest"    # Must provide Python 3.11+
+
+# When using ordinary `network = "proxy"` against a Linux host-local proxy:
+# [modes."code-audit@1".sandbox.extra_hosts]
+# "host.docker.internal" = "host-gateway"
+```
+
 ## Heavy Security Sandbox Mode Example
 
 ```toml

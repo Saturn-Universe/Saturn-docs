@@ -17,10 +17,17 @@ Run `saturn` to enter the interactive terminal workbench. The TUI uses increment
   - `/export [path]`: export the full session as JSONL.
 - **Live Intervention & Observability**
   - **Type and press `Enter` while a run is active** (or run `/steer <message>`): queue or inject live steering without cancelling the run;
+  - `/respond <request-id> <text <answer>|choice <option-id>|done|cancel>`: answer or cancel durable operator requests created via `ask_operator`;
   - `/btw <question>`: ask a side question without invoking tools or polluting shared history;
   - `/board`: display the web board URL provided by the active Mode plugin;
   - `/usage`: inspect context usage, tokens, throughput, and estimated cost;
   - `/update`: check for and install Saturn updates.
+
+## Multimodal Input, Operator Requests & Reattach
+
+- **Workspace Vision & MCP Images**: Built-in `view_image` inspects PNG, JPEG, or WebP files in the workspace (up to `4 MiB` and `4096px` per side), and images returned by MCP servers flow natively into multimodal context. Run `saturn provider test --vision` to confirm your active model accepts image inputs.
+- **Durable Operator Requests (`ask_operator`)**: Agents can pause their current turn and release their worker slot while requesting `text` clarification, a `choice` selection, or an `external` operator action. Pending requests persist across Host restarts and resume the originating agent once answered with `/respond` (locally or by a remote `lead`).
+- **Occupied Session Reattach**: Reconnecting a terminal to a session whose run is already active automatically reattaches to live run output instead of failing with a busy error.
 
 ## Permission & Approval Policies
 
@@ -42,7 +49,7 @@ The main coordinator can delegate parallel tasks to subagents automatically or o
 /team --file ./team.json
 ```
 
-Modes can bound team behavior in `[modes."<ref>".team]` (`max_depth`, `default_concurrency`, `max_concurrency`, `max_active_depth1`), coordinated automatically with sandbox concurrency limits.
+Modes can bound team behavior in `[modes."<ref>".team]` (`max_depth`, `default_concurrency`, `max_concurrency`, `max_active_depth1`), coordinated automatically with sandbox concurrency limits. Workers can also specify dedicated `provider_id` / `model_id` routes and independent `max_total_tokens` / `max_turns` budgets via `[modes."<ref>".worker]`, team presets, or `spawn_team` (frozen at admission and restored across Host restarts).
 
 ## Skills & MCP
 

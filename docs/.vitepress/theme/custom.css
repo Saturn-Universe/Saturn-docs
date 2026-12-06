@@ -26,3 +26,59 @@
 .dark .saturn-only-dark {
   display: block;
 }
+
+/* Give the 3D ASCII ringed Saturn generous width & crisp 1:1 proportions inside VitePress Hero */
+.VPHero.has-image .image {
+  margin: -16px -12px 8px;
+}
+
+.VPHero.has-image .image-container {
+  width: 100%;
+  max-width: 460px;
+  height: 260px;
+}
+
+@media (min-width: 640px) {
+  .VPHero.has-image .image {
+    margin: -24px -16px 12px;
+  }
+
+  .VPHero.has-image .image-container {
+    max-width: 500px;
+    height: 300px;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHero.has-image .image {
+    margin: 0;
+  }
+
+  .VPHero.has-image .image-container {
+    width: 100%;
+    max-width: 520px;
+    height: 340px;
+    transform: none;
+  }
+}
+
+.saturn-hero-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.saturn-hero-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.saturn-hero-canvas:active {
+  cursor: grabbing;
+}

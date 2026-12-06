@@ -17,10 +17,17 @@
   - `/export [path]`：将完整会话导出为 JSONL。
 - **实时干预与可观测性**
   - **运行中直接输入并按 `Enter`**（或使用 `/steer <消息>`）：在任务进行中排队或立即注入纠偏指令，无需中止重来；
+  - `/respond <request-id> <text <回答>|choice <选项ID>|done|cancel>`：回应或取消 Agent 通过 `ask_operator` 发起的持久化人工请求；
   - `/btw <问题>`：零污染旁白提问，不调用工具、不写入共享会话历史；
   - `/board`：查看当前 Mode 插件提供的 Web 看板地址；
   - `/usage`：查看上下文占用、Token 消耗、速率与费用估算；
   - `/update`：检查并升级 Saturn。
+
+## 多模态输入、人机协同与会话重连
+
+- **工作区读图与 MCP 图像**：内置 `view_image` 工具可直接读取工作区内的 PNG / JPEG / WebP 图片（上限 `4 MiB`、单边 `4096px`），MCP 工具返回的图像也会直接进入多模态上下文。可通过 `saturn provider test --vision` 验证当前模型是否支持视觉输入。
+- **持久化人工请求（`ask_operator`）**：当 Agent 需要澄清信息（`text`）、方案二选一（`choice`）或需人工在外部环境完成操作（`external`）时，会暂停当前 Turn 并释放 Worker 槽位。请求状态持久化在 SQLite 中，Host 重启后仍可恢复；在本地 TUI 或远程 `lead` 客户端执行 `/respond` 后，原 Agent 会从中断的 Turn 继续执行。
+- **占用会话自动重连**：当另一个终端或后台 Run 正在占用同一会话时，重新附着终端会自动接管并持续跟踪当前运行状态，而无需强制中断重跑。
 
 ## 权限与审批策略
 
@@ -42,7 +49,7 @@ Saturn 的主控可以根据任务自动或按需拆分子代理并行推进。�
 /team --file ./team.json
 ```
 
-Mode 可以在 `[modes."<ref>".team]` 中统一约束 `max_depth`、`default_concurrency`、`max_concurrency` 和 `max_active_depth1`，并与容器沙箱并发上限协同生效。
+Mode 可以在 `[modes."<ref>".team]` 中统一约束 `max_depth`、`default_concurrency`、`max_concurrency` 和 `max_active_depth1`，并与容器沙箱并发上限协同生效；同时支持在 `[modes."<ref>".worker]`、团队预设或 `spawn_team` 成员上单独指定 `provider_id` / `model_id` 以及独立的 `max_total_tokens` / `max_turns` 预算（准入时冻结并在 Host 重启后恢复）。
 
 ## Skills 与 MCP
 

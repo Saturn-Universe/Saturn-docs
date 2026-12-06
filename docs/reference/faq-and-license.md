@@ -19,7 +19,7 @@ docker tag ghcr.io/saturn-universe/saturn/saturn-sandbox:latest saturn-sandbox:l
 
 ### 3. 如何快速排查环境或配置问题？
 
-运行 `saturn doctor` 检查 Node 版本、配置文件、模型凭据和已安装 Mode 包；如需校验本地 Mode 目录，运行 `saturn mode check <目录>`。
+运行 `saturn doctor` 检查 Node 版本、配置文件、模型凭据和已安装 Mode 包；如需测试多模态视觉输入，运行 `saturn provider test --vision`；如需校验本地 Mode 目录，运行 `saturn mode check <目录>`。
 
 ## 安全隔离与信任边界
 
@@ -28,8 +28,8 @@ docker tag ghcr.io/saturn-universe/saturn/saturn-sandbox:latest saturn-sandbox:l
 | **容器隔离** | 支持 Docker / gVisor / Sysbox，`per_run_and_worker` 为每个 worker 分配独立容器；支持主容器单 GPU 透传与插件离线确定性作业 |
 | **宿主机回退** | 默认 `fail_closed` 阻止执行，仅在 Mode 允许或 CLI 传入 `--allow-unsafe-sandbox-fallback` 时放行 |
 | **工作区快照** | 跳过 `.saturn`、`.env` / `.env.*` 与符号链接；模型凭据仅存宿主机 |
-| **配额、网络与 MCP** | 支持团队并发上限与 CPU / 内存 / PID / 磁盘软限额；项目级 `.mcp.json` 须经 `saturn mcp trust` 放行 |
-| **远程接入与治理** | 支持双低权限 OS 账户隔离网关与 Host，设备令牌仅保存 SHA-256 摘要；外部 Mode 默认禁止远程写入，须显式开启 `remote_write = true` |
+| **配额、网络与 MCP** | 支持团队并发上限、Worker 独立模型预算及 CPU / 内存 / PID / 磁盘软限额；网络支持 `none`、`internal`、`proxy`、`strict_proxy`（隔离网桥 + 托管白名单代理，代理退出即断网）与 `bridge`；项目级 `.mcp.json` 须经 `saturn mcp trust` 放行 |
+| **远程接入与治理** | 支持双低权限 OS 账户隔离网关与 Host，设备令牌仅保存 SHA-256 摘要；外部 Mode 默认禁止远程写入，须显式开启 `remote_write = true`，看板操作须通过 Run 级短期授权（`board.action`）并记录操作人审计 |
 
 ## 负责任使用
 
