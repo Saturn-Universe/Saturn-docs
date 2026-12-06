@@ -9,13 +9,13 @@ export default defineConfig({
   lastUpdated: true,
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}assets/saturn-pixel-dark.svg` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}assets/saturn-docs-favicon.png` }],
   ],
 
   themeConfig: {
     logo: {
-      light: '/assets/saturn-pixel-light.svg',
-      dark: '/assets/saturn-pixel-dark.svg',
+      light: '/assets/saturn-docs-icon-light.png',
+      dark: '/assets/saturn-docs-icon-dark.png',
       alt: 'Saturn',
     },
     socialLinks: [{ icon: 'github', link: 'https://github.com/Saturn-Universe/Saturn' }],
