@@ -30,6 +30,12 @@ saturn mode remove knowledge-wiki
 
 当 Mode 配置了 `[modes."<ref>".sandbox]` 时，工具执行会进入宿主机托管的容器沙箱层。
 
+<SaturnDiagram
+  name="saturn-sandbox-network"
+  alt="容器沙箱与 strict_proxy 严格出站隔离拓扑图"
+  caption="Host 信任边界、per_run_and_worker 容器隔离、`strict_proxy` 隔离网桥与五种网络模式对比"
+/>
+
 ### 支持的后端与作用域
 
 - **后端（`backend`）**：`host`、`docker`、`gvisor`、`sysbox`

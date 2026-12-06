@@ -1,125 +1,333 @@
-# Configuration (`config.toml`)
+# Configuration Reference (`config.toml`)
 
-Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). Verify your file at any time with `saturn config check`.
+Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). You can also pass a standalone file via `--config <path>`. Validate syntax, schemas, and invariants at any time with `saturn config check`.
 
-## Starter Template
+::: tip Precedence & Trust Rules
+- **Mode merge precedence**: Built-in `default@1` → `$SATURN_HOME/modes/*/mode.toml` (sorted by directory name) → `[modes."<ref>"]` overrides in `~/.saturn/config.toml` or `--config` (omitted fields are preserved).
+- **Executable plugin trust boundary**: Only `$SATURN_HOME/modes/`, `~/.saturn/config.toml`, and explicit `--config` files may enable executable plugins.
+- **Unlimited budgets**: Any budget field supporting unlimited caps accepts `0`, `"unlimited"`, or `null`, normalized to `0` at runtime.
+:::
+
+---
+
+## 1. Top-Level Fields (Root)
+
+| Field | Type | Required | Default / Constraints | Description |
+| --- | --- | :---: | --- | --- |
+| `version` | `1` | Yes | Must be `1` | Configuration schema version |
+| `default_profile` | `string` | Required when profiles exist | `<provider>/<model>` | Default model profile; must match an expanded provider/profile entry |
+| `check_updates` | `boolean` | No | `true` | Set `false` to disable quiet startup update checks |
+| `workspace_tools` | `boolean` | No | `true` | Enable built-in workspace file and search tools by default |
+| `task_profiles` | `Record<string, string>` | No | `{}` | Map task types to existing profile names |
+| `trusted_mcp_workspaces` | `string[]` | No | `[]` (max 256) | Canonical workspace paths whose `.mcp.json` files were approved via `saturn mcp trust` |
+| `providers` | `table` | No* | — | Provider declarations (`providers`, `profiles`, or `modes` must be present) |
+| `profiles` | `table` | No* | — | Explicit low-level profile entries (advanced; normally expanded from `providers`) |
+| `run_defaults` | `table` | No | — | Default run policies, reasoning effort, budgets, and timeouts |
+| `web_search` | `table` | No | — | Host-side web search and page fetch configuration |
+| `mcp_servers` | `table` | No | Max 16 servers | Global stdio / Streamable HTTP MCP servers |
+| `skills` | `table` | No | — | Explicitly declared Agent Skills (`[skills."name@1"]`) |
+| `team_presets` | `table` | No | — | Reusable multi-agent team presets (`/team --preset <name>` or Mode `default_preset`) |
+| `modes` | `table` | No* | — | Custom Mode definitions or overrides for installed Mode bundles |
+
+---
+
+## 2. `[run_defaults]` Defaults & Global Budgets
+
+### Policies & Reasoning
+
+| Field | Type | Allowed Values / Bounds | Default | Description |
+| --- | --- | --- | --- | --- |
+| `mode_ref` | `string` | `<name>` or `<name>@<ver>` | `"default@1"` | Default startup Mode |
+| `permission_mode` | `enum` | `"strict"` \| `"default"` \| `"full"` | `"default"` | Tool approval policy level |
+| `policy_version` | `string` | 1..200 chars | — | Optional policy version tag |
+| `tool_set_version` | `string` | 1..200 chars | — | Optional toolset version tag |
+| `planner` | `enum` | `"off"` \| `"auto"` | `"off"` | Enable or disable planner role |
+| `search` | `enum` | `"off"` \| `"selective"` | `"off"` | Enable or disable built-in search sub-loop |
+| `reasoning_effort` | `string` | `off`/`none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max` | Model default | Main agent reasoning effort (applied when supported) |
+| `worker_reasoning_effort` | `string` | Same as above | Inherits main | Override reasoning effort for subagent workers |
+| `reasoning_summary` | `enum` | `"auto"` \| `"concise"` \| `"detailed"` | `"auto"` | Responses API reasoning summary style |
+
+### Budgets & Timing Limits
+
+| Field | Type | Hard Limit (`hardLimits`) | Default | Description |
+| --- | --- | --- | --- | --- |
+| `max_model_attempts` | `int \| "unlimited"` | `10000` | `0` (unlimited) | Max model requests per Run |
+| `max_tool_calls` | `int \| "unlimited"` | `10000` | `0` (unlimited) | Max total tool calls per Run |
+| `max_steps` | `int \| "unlimited"` | `20000` | `0` (unlimited) | Max execution steps per Run |
+| `max_total_tokens` | `int \| "unlimited"` | `10000000` | `0` (unlimited) | Total token budget across a Run |
+| `max_turns` | `int \| "unlimited"` | `10000` | Unlimited | Max turns per Run |
+| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | `25` | Max model attempts per subagent |
+| `wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | Unlimited | Run wall-clock deadline (ms) |
+| `subagent_wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | `900000` (15m) | Subagent wall-clock deadline (ms) |
+| `model_timeout_ms` | `int > 0` | `600000` (10m) | `300000` | Single model request timeout (ms) |
+| `stream_idle_timeout_ms` | `int > 0` | `600000` (10m) | — | Stream idle timeout (ms); `run_defaults` also accepts `model_idle_timeout_ms` |
+| `request_total_timeout_ms` | `int > 0` | `600000` (10m) | — | End-to-end request timeout (ms); `run_defaults` also accepts `model_total_timeout_ms` |
+| `tool_timeout_ms` | `int > 0` | Plugin max | `30000` | Default tool invocation timeout (ms) |
+| `shell_timeout_ms` | `int > 0` | Shell max | `maxShellTimeoutMs` | Default shell execution timeout (ms) |
+| `max_parallel_tools` | `int > 0` | `64` | `4` | Max concurrent tool calls per turn |
+
+---
+
+## 3. `[providers.<id>]` Providers & Model Overrides
+
+Each `[providers.<id>]` expands every model entry into a `<id>/<model>` profile (e.g. `openai/gpt-5`).
+
+| Field | Type | Required | Description |
+| --- | --- | :---: | --- |
+| `base_url` | `URL` | Yes | Provider API base URL (e.g. `https://api.openai.com/v1`) |
+| `protocol` | `enum` | No | `"openai-responses"` (default) \| `"openai-chat"` \| `"anthropic"` \| `"gemini"` |
+| `credential_ref` | `string` | Yes | `env:SATURN_...` (host env var) or key reference created by `saturn provider add` |
+| `models` | `string[]` or `table` | Yes | Non-empty list of model IDs, or inline model tables (`[providers.<id>.models."<model>"]`) |
+| `connect_timeout_ms` | `int > 0` | No | HTTP connect timeout (ms) |
+| `default_reasoning_effort` | `string` | No | Default reasoning effort for models under this provider |
+| `revision` | `string` | No | Provider revision tag (default `"1"`; cannot be `"1"` when `codec_version = 2`) |
+| `codec_version` | `1 \| 2` | No | Wire codec version (default `1`) |
+| `model_overrides` | `table` | No | Per-model capability/route/pricing overrides (keys must appear in `models`) |
+
+### Per-Model Override Fields (`model_overrides."<model>"` or inline `models."<model>"`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `protocol` / `base_url` | `enum` / `URL` | Override protocol or endpoint URL for a single model |
+| `connect_timeout_ms` | `int > 0` | Per-model connect timeout (ms) |
+| `context_window` | `int > 0` | Context window size in tokens |
+| `max_output_tokens` | `int > 0` | Maximum output tokens per turn |
+| `reasoning_model` | `boolean` | Whether this model supports reasoning controls |
+| `reasoning_efforts` | `string[]` | Supported effort tiers (e.g. `["low", "medium", "high"]`) |
+| `default_reasoning_effort` | `string` | Model-specific default effort |
+| `tools` / `parallel_tool_calls` | `boolean` | Tool calling and parallel tool call support |
+| `streaming` / `structured_output` | `boolean` | Streaming and structured JSON output support |
+| `images` | `boolean` | Multimodal image input support (for `view_image` and MCP image outputs) |
+| `pricing.input_per_million` | `number >= 0` | Input cost per 1M tokens (USD) |
+| `pricing.cached_input_per_million` | `number >= 0` | Cached input cost per 1M tokens (optional) |
+| `pricing.output_per_million` | `number >= 0` | Output cost per 1M tokens (USD; both input and output required when `pricing` is set) |
+
+---
+
+## 4. `[mcp_servers.<name>]` Global MCP Servers
+
+Up to **16** global MCP servers may be declared, discriminated by `transport`:
+
+| Field | Transport | Type | Required | Description |
+| --- | --- | --- | :---: | --- |
+| `transport` | Both | `"stdio"` \| `"http"` | Yes | Local stdio process or Streamable HTTP server |
+| `command` | `stdio` | `string` | Yes | Executable name or path |
+| `args` | `stdio` | `string[]` (max 64) | No | CLI arguments |
+| `env` | `stdio` | `Record<string, string>` | No | Environment variables passed to the MCP process |
+| `url` | `http` | `http(s)://...` | Yes | Endpoint URL (supports `${VAR}` and `${VAR:-default}` interpolation) |
+| `headers` | `http` | `Record<string, string>` | No | Custom HTTP headers (e.g. `Authorization = "Bearer ${MY_TOKEN}"`) |
+| `tools` | Both | `string[]` (max 128) | No | Explicit tool allowlist (omitting exposes all discovered tools) |
+| `read_only_tools` | Both | `string[]` (max 128) | No | Read-only tool subset (must be a subset of `tools` when `tools` is set) |
+| `timeout_ms` | Both | `int` (`1..600000`) | No | Per-call timeout (ms) |
+
+---
+
+## 5. `[web_search]` Host Web Search & Fetch
+
+Web tools execute on the **Host** (container sandboxes retain their own isolated network policy). If the configured API key env var is absent, both tools are hidden automatically.
+
+| Field | Type | Required | Default / Bounds | Description |
+| --- | --- | :---: | --- | --- |
+| `provider` | `enum` | Yes | `"tavily"` \| `"brave"` \| `"serper"` \| `"exa"` \| `"custom"` | Search backend |
+| `enabled` | `boolean` | No | `true` | Master toggle |
+| `api_key_env` | `string` | No | `SATURN_<PROVIDER>_API_KEY` | Host environment variable holding the API key |
+| `base_url` | `http(s)://` | Required for `custom` | No credentials/hash | Proxy base URL or full POST endpoint for `custom` |
+| `default_max_results` | `int` | No | `5` (`1..10`) | Default result count |
+| `timeout_ms` | `int` | No | `15000` (`1..60000`) | Search request timeout (ms) |
+| `fetch_enabled` | `boolean` | No | `true` | Enable page content fetching |
+| `fetch_max_chars` | `int` | No | `16000` (`1..40000`) | Max characters returned per fetched page |
+| `allow_fake_ip` | `boolean` | No | `true` | Allow DNS resolving to `198.18.0.0/15` (TUN Fake-IP); literal private IPs stay blocked |
+
+---
+
+## 6. `[skills."<name@version>"]` & `[team_presets.<name>]`
+
+### `[skills."<name@version>"]`
+
+| Field | Type | Required | Description |
+| --- | --- | :---: | --- |
+| `path` | `string` | Yes | Workspace-relative path whose basename must be `SKILL.md` (max `64 KiB` per file) |
+| `resources` | `string[]` | No | Up to 16 sibling relative files included in the skill snapshot (max `256 KiB` total) |
+
+### `[team_presets.<name>]`
+
+| Field | Type | Required | Description |
+| --- | --- | :---: | --- |
+| `concurrency` | `int` (`1..16`) | No | Default parallel worker concurrency |
+| `members` | `array` (`1..15`) | Yes | Member entries supporting `id`, `parent`, `task` (`{{prompt}}` expansion), `sandbox_profile` (`default`\|`readonly`\|`build`), `work_subpath`, `mode_ref`, `provider_id`, `model_id`, `max_total_tokens`, `max_turns` |
+
+---
+
+## 7. `[modes."<ref>"]` Complete Reference
+
+`<ref>` must match `<name>@<version>` (e.g. `"code-audit@1"`). The same structure applies to `config.toml` overrides and Mode Bundle v1 `mode.toml` manifests (where `mode.toml` also supports `instructions_file` and `text_file`).
+
+### 7.1 Metadata & Remote Gate
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `display_name` | `string` | — | Human-readable label shown in TUI and status |
+| `description` | `string` | — | Short Mode description |
+| `remote_write` | `boolean` | Built-in `true` / External `false` | Opt-in gate allowing remote writes and `board.action` on sessions using this Mode |
+
+### 7.2 `[modes."<ref>".prompts]`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `instructions` | `string` (≤16 KiB) | Mode instructions text (mutually exclusive with `instructions_file` in `mode.toml`) |
+| `core` | `{ mode: "append"\|"replace", text }` | Append to or replace core system prompt |
+| `execution_policy` | `{ mode: "append"\|"replace", text }` | Append to or replace execution policy prompt |
+| `roles.{main,planner,worker}[]` | `array` (max 32 each) | Role prompt sections with `id`, `priority` (`-1000..1000`), `required`, `mode`, `text` (or `text_file`) |
+
+### 7.3 `[modes."<ref>".tools]` & `[modes."<ref>".reasoning]`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tools.workspace_tools` | `boolean` | Enable/disable built-in workspace tools (including `view_image`) |
+| `tools.process_manager` | `boolean` | Enable/disable managed process tools |
+| `tools.builtin_agent_tools` | `boolean` | Enable/disable built-in agent/team/operator tools |
+| `tools.allowed_tools` / `denied_tools` | `string[]` (≤256) | Mode-wide allowlist / denylist (do not duplicate at Mode top level) |
+| `tools.roles.{main,worker}.{allowed_tools,denied_tools}` | `string[]` | Role-scoped filters (allowlists intersect; denylists union) |
+| `tools.permission_mode` | `"strict"` \| `"default"` \| `"full"` | Override default approval policy for this Mode |
+| `reasoning.main_effort` / `worker_effort` | `enum` | `off` \| `none` \| `minimal` \| `low` \| `medium` \| `high` \| `xhigh` \| `max` |
+
+### 7.4 `[modes."<ref>".plugins.<id>]`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `enabled` | `boolean` | Enable or disable this plugin |
+| `entry` | `string` | Plugin ESM entrypoint relative to `mode.toml` or trusted config |
+| `config` | `table` | Non-sensitive JSON config passed into `setup(api)` |
+| `allowed_tools` | `string[]` | Explicit tool allowlist granted to agents |
+| `read_only_tools` | `string[]` | Read-only subset (must be a subset of `allowed_tools`) |
+| `auto_approve_tools` | `string[]` | Auto-approved subset (must be a subset of `allowed_tools`) |
+
+### 7.5 `[modes."<ref>".sandbox]`
+
+| Field | Type | Allowed Values / Bounds | Description |
+| --- | --- | --- | --- |
+| `backend` | `enum` | `"host"` \| `"docker"` \| `"gvisor"` \| `"sysbox"` | Execution backend |
+| `scope` | `enum` | `"none"` \| `"per_run_and_worker"` | Dedicated container per Run and per Worker |
+| `image` | `string` | e.g. `"saturn-sandbox:latest"` | Sandbox container image |
+| `network` | `enum` | `"none"` \| `"internal"` \| `"proxy"` \| `"strict_proxy"` \| `"bridge"` | Container network mode |
+| `network_name` | `string` | ≤128 chars | Named Docker internal network when `network = "internal"` |
+| `proxy_url` | `string` | URL | Proxy URL injected into container when `network = "proxy"` |
+| `env` | `Record<string, string>` | — | Static environment variables passed into container |
+| `extra_hosts` | `Record<string, string>` | e.g. `"host.docker.internal" = "host-gateway"` | Docker `--add-host` host-gateway mappings |
+| `strict_proxy.allowed_destinations` | `string[]` (1..128) | `host:port` | Exact allowlisted HTTP/HTTPS CONNECT destinations |
+| `strict_proxy.image` | `string` | Python 3.11+ required | Managed proxy image (defaults to `sandbox.image`) |
+| `cap_add` | `string[]` (≤32) | Uppercase capability | e.g. `["SYS_PTRACE"]` |
+| `readonly_mounts` | `array` (≤32) | `{ host_path, container_path }` | Read-only mounts; `container_path` must normalize under `/readonly/` |
+| `kvm` | `boolean` | Default `false` | Attaches `/dev/kvm` when present on host |
+| `tmpfs_size_mb` | `int` (`1..65536`) | MB | Container `/tmp` tmpfs size |
+| `resources.gpu_device` | `int >= 0` | NVIDIA GPU index | Single-GPU passthrough on Docker main container (preflight `nvidia-smi`) |
+| `resources.cpus` | `number` (`0..128`) | Cores | CPU quota |
+| `resources.memory_mb` | `int` (`1..1048576`) | MB | Memory limit |
+| `resources.pids_limit` | `int` (`1..100000`) | Processes | PID limit |
+| `resources.disk_soft_limit_mb` | `int` (`1..1048576`) | MB | Soft disk limit |
+| `retention.mode` / `ttl_hours` | `enum` / `number` | `"always"` \| `"on_success"` \| `"ttl"` (`0..8760`h) | Container cleanup policy |
+| `fallback_policy` | `enum` | `"fail_closed"` (default) \| `"allow_host_fallback"` | Stops execution by default if container is unavailable |
+| `allow_target_services` | `boolean` | Default `false` | Allow main agent to launch isolated target containers |
+| `worker_allow_target_services` | `boolean` | Default `false` | Allow workers to launch target containers |
+| `max_targets_per_run` | `int > 0` | — | Max concurrent target containers per Run |
+| `max_concurrent_containers` | `int > 0` | — | Max concurrent containers per Run |
+| `allowed_target_capabilities` | `string[]` (≤16) | Uppercase capability | Capabilities allowed for target containers (e.g. `["SYS_CHROOT"]`) |
+
+### 7.6 `[modes."<ref>".worker]`, `team`, `limits`, `retry` & `compaction`
+
+- **`[modes."<ref>".worker]`**: `provider_id`, `model_id`, `max_total_tokens` (`0` = unlimited), `max_turns` (`0` = unlimited) — frozen at admission and restored across Host restarts.
+- **`[modes."<ref>".team]`**: `max_depth` (`1` or `2`), `default_concurrency`, `default_preset`, `max_concurrency`, `max_active_depth1`, `worker_soft_checkpoint_ms` (`0` disables reminder), `async_coordinator`, `coordinator_poll_interval_ms` (`>= 0`).
+- **`[modes."<ref>".limits]`**: Same budget and timing keys as Section 2, overriding `[run_defaults]`.
+- **`[modes."<ref>".retry]`**: `model_max_attempts_per_call` (default `3`), `tool_max_attempts_per_call` (default `1`), `base_delay_ms` (default `2000`), `max_delay_ms` (default `5000`), `transport_base_delay_ms` (default `2000`), `transport_max_delay_ms` (default `30000`).
+- **`[modes."<ref>".compaction]`**: `enabled`, `threshold_ratio` (`(0, 1]`), `max_headroom_tokens`, `headroom_ratio` (`[0, 1]`), `min_recent_steps`, `tail_window_ratio` (`[0, 1]`), `preflight_window_ratio` (`(0, 1]`), `max_halvings`, `min_prefix_chars`, `summary_timeout_ms`.
+
+---
+
+## 8. Complete Production Example
 
 ```toml
 version = 1
-default_profile = "example/example-model"
+default_profile = "openai/gpt-5"
 workspace_tools = true
-# check_updates = true               # Set to false to disable quiet startup update checks
+check_updates = true
 
 [run_defaults]
-mode_ref = "default@1"               # Built-in default@1 or an installed Mode ref
-permission_mode = "default"          # "strict" | "default" | "full"
-planner = "off"                      # "off" | "auto"
-search = "off"                       # "off" | "selective"
-reasoning_effort = "high"            # Applied when the selected model supports reasoning
-# worker_reasoning_effort = "medium"
-# reasoning_summary = "concise"      # "auto" | "concise" | "detailed"
-max_model_attempts = 0               # 0 = unlimited
+mode_ref = "default@1"
+permission_mode = "default"
+planner = "off"
+search = "off"
+reasoning_effort = "high"
+worker_reasoning_effort = "medium"
+reasoning_summary = "concise"
+max_model_attempts = 0
 max_tool_calls = 0
 max_steps = 0
 max_total_tokens = 0
 subagent_max_model_attempts = 25
-subagent_wall_time_ms = 900000       # 15 minutes default for subagents
+subagent_wall_time_ms = 900000
 model_timeout_ms = 120000
+max_parallel_tools = 4
 
-[providers.example]
-base_url = "https://api.example.com/v1"
-protocol = "openai-responses"        # "openai-responses" | "openai-chat" | "anthropic" | "gemini"
-credential_ref = "env:SATURN_PROVIDER_API_KEY"
-models = ["example-model"]
+[providers.openai]
+base_url = "https://api.openai.com/v1"
+protocol = "openai-responses"
+credential_ref = "env:SATURN_OPENAI_API_KEY"
+models = ["gpt-5", "gpt-5-mini"]
 
-# Optional: override built-in model metadata or pricing
-# [providers.example.model_overrides."example-model"]
-# context_window = 128000
-# max_output_tokens = 16384
-# reasoning_model = true
-# reasoning_efforts = ["low", "medium", "high"]
+[providers.openai.model_overrides."gpt-5"]
+context_window = 272000
+max_output_tokens = 32768
+reasoning_model = true
+reasoning_efforts = ["low", "medium", "high"]
+images = true
 
-# Optional: global MCP servers
-# [mcp_servers.docs]
-# transport = "http"
-# url = "https://api.example.com/mcp"
-# read_only_tools = ["search_docs"]
+[mcp_servers.docs]
+transport = "http"
+url = "https://api.example.com/mcp"
+headers = { Authorization = "Bearer ${DOCS_MCP_TOKEN}" }
+read_only_tools = ["search_docs"]
+timeout_ms = 15000
 
-# Optional: Host-side web search & fetch (sandboxes keep their own network policy)
-# [web_search]
-# provider = "tavily"                # "tavily" | "brave" | "serper" | "exa" | "custom"
-# enabled = true
-# api_key_env = "SATURN_TAVILY_API_KEY"
-# default_max_results = 5            # 1..10
-# timeout_ms = 15000                 # 1..60000
-# fetch_enabled = true
-# fetch_max_chars = 16000            # 1..40000
-# allow_fake_ip = true               # Allow DNS-resolved 198.18.0.0/15 (TUN Fake-IP)
-```
+[web_search]
+provider = "tavily"
+enabled = true
+api_key_env = "SATURN_TAVILY_API_KEY"
+default_max_results = 5
+timeout_ms = 15000
+fetch_enabled = true
+fetch_max_chars = 16000
+allow_fake_ip = true
 
-## Strict Egress Proxy & Per-Worker Budget Example
+# Strict allowlisted egress + per-worker model routing & budget example
+[modes."code-audit@1"]
+display_name = "Code Audit Mode"
+remote_write = false
 
-```toml
 [modes."code-audit@1".worker]
-provider_id = "example"
-model_id = "example-model"
-max_total_tokens = 120000            # Independent per-worker token budget (0 = unlimited within Run cap)
-max_turns = 20                       # Independent per-worker turn budget
+provider_id = "openai"
+model_id = "gpt-5-mini"
+max_total_tokens = 120000
+max_turns = 20
 
 [modes."code-audit@1".sandbox]
 backend = "docker"
 scope = "per_run_and_worker"
 image = "saturn-sandbox:latest"
-network = "strict_proxy"             # "none" | "internal" | "proxy" | "strict_proxy" | "bridge"
+network = "strict_proxy"
 fallback_policy = "fail_closed"
 
 [modes."code-audit@1".sandbox.strict_proxy]
-allowed_destinations = ["packages.example.com:443", "status.example.com:80"]
-# image = "saturn-sandbox:latest"    # Must provide Python 3.11+
+allowed_destinations = ["registry.npmjs.org:443", "api.github.com:443"]
 
-# When using ordinary `network = "proxy"` against a Linux host-local proxy:
-# [modes."code-audit@1".sandbox.extra_hosts]
-# "host.docker.internal" = "host-gateway"
+[modes."code-audit@1".sandbox.resources]
+cpus = 2
+memory_mb = 4096
+pids_limit = 256
+disk_soft_limit_mb = 4096
+
+[modes."code-audit@1".sandbox.retention]
+mode = "ttl"
+ttl_hours = 24
 ```
 
-## Heavy Security Sandbox Mode Example
-
-```toml
-[modes."security-heavy@1"]
-display_name = "Heavy Security Sandbox Mode"
-description = "QEMU/kernel/multi-challenge security mode with bridge network and 2-level team"
-
-[modes."security-heavy@1".tools]
-workspace_tools = true
-denied_tools = ["run_readonly_command", "run_process"]
-
-[modes."security-heavy@1".team]
-max_depth = 2
-
-[modes."security-heavy@1".sandbox]
-backend = "docker"
-scope = "per_run_and_worker"
-image = "saturn-sandbox:latest"
-network = "bridge"
-kvm = true
-cap_add = ["SYS_PTRACE"]
-tmpfs_size_mb = 2048
-max_concurrent_containers = 6
-allow_target_services = true
-worker_allow_target_services = true
-max_targets_per_run = 2
-allowed_target_capabilities = ["SYS_CHROOT"]
-fallback_policy = "fail_closed"
-
-[[modes."security-heavy@1".sandbox.readonly_mounts]]
-host_path = "/path/to/readonly/kernel-src"
-container_path = "/readonly/kernel-src"
-
-[modes."security-heavy@1".sandbox.resources]
-cpus = 4
-memory_mb = 8192
-pids_limit = 512
-disk_soft_limit_mb = 8192
-```
-
-For the canonical full template, see [`config.example.toml`](https://github.com/Saturn-Universe/Saturn/blob/main/config.example.toml) in the core repository.
+For the canonical starter file, see [`config.example.toml`](https://github.com/Saturn-Universe/Saturn/blob/main/config.example.toml) in the core repository.

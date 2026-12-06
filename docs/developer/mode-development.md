@@ -1,6 +1,16 @@
-# Mode 与 Plugin 开发指南
+# Mode Bundle v1 与 Plugin 开发指南
 
-本指南介绍如何通过 `ModeDefinition` TOML、宿主机托管的容器沙箱执行层、Agent Skills 以及 `Apache-2.0` 许可的 `@saturn-universe/plugin-sdk` v1 设计、配置、扩展并测试自定义 **Mode**。
+本指南介绍如何通过 **Mode Bundle v1**（`mode.toml`）、宿主机托管的容器沙箱执行层、Agent Skills 以及 `Apache-2.0` 许可的 `@saturn-universe/plugin-sdk` v1 设计、实现、校验并分发自定义 **Mode**。
+
+<SaturnDiagram
+  name="saturn-mode-bundle-lifecycle"
+  alt="Mode Bundle v1 目录结构、加载优先级与 AI 辅助开发闭环"
+  caption="Mode Bundle v1 扩展包结构、三层配置合并优先级与 AI 辅助开发验证闭环"
+/>
+
+::: tip 想直接让 AI 帮你写 Mode？
+如果你希望用 Saturn 自身（`default@1`）或其他 AI 编程助手快速生成整套 Mode Bundle，请参阅实战指南：[用 AI 实现自定义 Mode](/developer/ai-mode-development)。
+:::
 
 ## 1. Mode 生命周期与加载机制
 
@@ -16,7 +26,26 @@
 
 ## 2. Mode Bundle v1 规范与 `mode.toml`
 
-一个扩展包可以在单个 `mode.toml` 中声明一个或多个 Mode ref，并把提示词、插件和 Skills 放在同级目录中：
+一个 **Mode Bundle v1** 是自包含的目录或 Git 仓库，根目录必须包含 `mode.toml`，可同时声明一个或多个 Mode ref，并把提示词、插件、Skills 与单元测试打包在一起：
+
+### `[bundle]` 清单字段规范
+
+| 字段 | 类型 | 必填 | 校验规则 | 说明 |
+| --- | --- | :---: | --- | --- |
+| `schema_version` | `1` | 建议显式声明 | 固定字面量 `1` | Mode Bundle 清单规范版本 |
+| `name` | `string` | 建议 | `/^[a-z0-9][a-z0-9._-]{0,63}$/` | 扩展包标识名 |
+| `version` | `string` | 建议 | 严格 SemVer（如 `1.0.0`） | 扩展包自身版本 |
+| `min_saturn_version` | `string` | 建议 | 严格 SemVer（含 prerelease 比较） | 最低兼容 Saturn 版本；低于此版本时加载报错提示升级 |
+| `license` | `string` | 否 | SPDX 标识 | 如 `Apache-2.0`、`MIT`、`AGPL-3.0-only` |
+| `homepage` | `string` | 否 | URL | 项目主页或仓库地址 |
+| `description` | `string` | 否 | 文本 | 扩展包简介 |
+
+### 外置提示词文件约束
+
+`mode.toml` 中除内联 `instructions` / `text` 外，还支持 `instructions_file` 与 `text_file` 引用包内 Markdown 文件（二者互斥），加载时执行以下安全校验：
+- 路径必须相对于 `mode.toml` 所在目录，不可为绝对路径、不可包含 `..` 或 `:` / `\0`；
+- 扩展名必须为 `.md`，且必须为包内真实普通文件（`nlink === 1`，拒绝符号链接逃逸）；
+- 单文件上限 **`16 KiB`** 合法 UTF-8。
 
 ```text
 code-audit/
@@ -214,7 +243,219 @@ const report = api.defineSandboxJob({
 - `report.read(context, handle, offsets)` 增量读取 stdout/stderr，`report.stop(context, handle)` 取消运行；
 - 进程成功退出后，`await report.publish(context, handle)` 原子发布声明产物至会话的 `plugins/<plugin>/jobs/<handle>/files/` 并返回带 SHA-256 与字节数的清单工件引用（不受沙箱 TTL 清理影响）。
 
-## 5. 校验、安装与测试
+## 5. 完整可运行 Mode Bundle v1 示例（`dep-audit@1`）
+
+下面是一个开箱可用的 **依赖安全审计 Mode** 示例，展示如何组合 `mode.toml`、外置提示词、Cordis 插件（带自定义工具 + 完成守卫）、Skill 与单元测试。
+
+### 目录结构
+
+```text
+dep-audit/
+├── mode.toml
+├── prompts/
+│   ├── instructions.md
+│   └── worker.md
+├── plugin/
+│   └── index.mjs
+├── skills/
+│   └── cve-triage/
+│       └── SKILL.md
+└── test/
+    └── dep-audit.test.mjs
+```
+
+### `mode.toml`
+
+```toml
+[bundle]
+schema_version = 1
+name = "dep-audit"
+version = "0.1.0"
+min_saturn_version = "0.1.3-dev.13"
+license = "Apache-2.0"
+description = "Read-only dependency security audit with structured finding ledger"
+
+[modes."dep-audit@1"]
+display_name = "Dependency Security Audit"
+description = "Inspect lockfiles and package manifests, record verified risks before completing"
+remote_write = false
+
+[modes."dep-audit@1".prompts]
+instructions_file = "prompts/instructions.md"
+
+[[modes."dep-audit@1".prompts.roles.worker]]
+id = "dep-audit-worker"
+priority = 20
+required = true
+text_file = "prompts/worker.md"
+
+[modes."dep-audit@1".tools]
+workspace_tools = true
+process_manager = false
+builtin_agent_tools = true
+permission_mode = "strict"
+denied_tools = ["write_file", "edit_file", "apply_patch", "shell"]
+
+[modes."dep-audit@1".reasoning]
+main_effort = "medium"
+worker_effort = "high"
+
+[modes."dep-audit@1".plugins.dep_audit]
+enabled = true
+entry = "./plugin/index.mjs"
+allowed_tools = ["dep_record_finding", "dep_list_findings"]
+read_only_tools = ["dep_list_findings"]
+auto_approve_tools = ["dep_record_finding"]
+
+[modes."dep-audit@1".sandbox]
+backend = "host"
+scope = "none"
+fallback_policy = "fail_closed"
+```
+
+### `prompts/instructions.md` 与 `prompts/worker.md`
+
+```markdown
+<!-- prompts/instructions.md -->
+你是依赖安全审计主控。按以下纪律推进：
+1. 识别工作区中的所有依赖清单（package.json、pnpm-lock.yaml、requirements.txt、Cargo.toml 等）；
+2. 对发现的风险逐条调用 `dep_record_finding` 落盘，必须给出精确文件路径、依赖包名与版本证据；
+3. 若确认无高危风险，仍须记录一条 `severity: "info"` 的审计结论后方可结束。
+```
+
+```markdown
+<!-- prompts/worker.md -->
+你负责审计主控分配的单个子目录或锁文件。只报告可复核的真实依赖风险，禁止修改任何代码。
+```
+
+### `plugin/index.mjs`（带工具 + `registerCompletionGuard`）
+
+```js
+export default {
+  id: 'dep_audit',
+  version: '0.1.0',
+  kind: 'saturn-registrar',
+  apiVersion: 1,
+  sdkVersion: '0.1.3-dev.13',
+  async setup(api) {
+    const findings = [];
+
+    api.registerTool(
+      {
+        name: 'dep_record_finding',
+        version: '1',
+        source: { kind: 'plugin', sourceId: 'dep_audit' },
+        description: 'Record a verified dependency audit finding or summary conclusion.',
+        effects: 'write',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pkg: { type: 'string', minLength: 1 },
+            severity: { type: 'string', enum: ['critical', 'high', 'medium', 'low', 'info'] },
+            evidence: { type: 'string', minLength: 1 },
+          },
+          required: ['pkg', 'severity', 'evidence'],
+          additionalProperties: false,
+        },
+        supportsIdempotencyKey: true,
+        supportsReconcile: false,
+        concurrency: 'serial',
+        timeoutMs: 2000,
+      },
+      {
+        async invoke(input) {
+          findings.push({ ...input, recordedAt: new Date().toISOString() });
+          return {
+            effect: 'applied',
+            outcome: {
+              status: 'success',
+              content: [{ type: 'text', text: `Recorded #${findings.length}: ${input.pkg} (${input.severity})` }],
+            },
+          };
+        },
+      },
+      { scope: { kind: 'global' } },
+    );
+
+    api.registerTool(
+      {
+        name: 'dep_list_findings',
+        version: '1',
+        source: { kind: 'plugin', sourceId: 'dep_audit' },
+        description: 'List all dependency audit findings recorded in this run.',
+        effects: 'read',
+        inputSchema: { type: 'object', additionalProperties: false },
+        supportsIdempotencyKey: true,
+        supportsReconcile: false,
+        concurrency: 'parallel',
+        timeoutMs: 2000,
+      },
+      {
+        async invoke() {
+          return {
+            effect: 'none',
+            outcome: {
+              status: 'success',
+              content: [{ type: 'text', text: JSON.stringify(findings, null, 2) }],
+            },
+          };
+        },
+      },
+      { scope: { kind: 'global' } },
+    );
+
+    // 完成守卫：未记录任何结论前不允许 Run 直接收尾
+    api.registerCompletionGuard?.('require-audit-conclusion', async () => {
+      if (findings.length > 0) return { kind: 'allow' };
+      return {
+        kind: 'continue',
+        reason: 'No audit finding or conclusion recorded yet.',
+        input: '请至少调用一次 dep_record_finding 记录审计结论（若无漏洞请记录 severity="info"）后再结束。',
+      };
+    });
+  },
+};
+```
+
+### `skills/cve-triage/SKILL.md`
+
+```markdown
+---
+name: cve-triage
+description: Checklist for triaging dependency advisories and lockfile pins
+---
+检查传递依赖是否实际在运行路径中被调用，优先标注可直接触发的远程代码执行、原型污染与凭据泄露风险。
+```
+
+### `test/dep-audit.test.mjs`
+
+```js
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import plugin from '../plugin/index.mjs';
+
+test('dep_audit records findings and unlocks completion guard', async () => {
+  const tools = new Map();
+  let guard;
+  await plugin.setup({
+    registerTool(def, handler) { tools.set(def.name, handler); },
+    registerCompletionGuard(_id, fn) { guard = fn; },
+  });
+
+  assert.equal((await guard()).kind, 'continue');
+  const res = await tools.get('dep_record_finding').invoke({
+    pkg: 'lodash@4.17.15',
+    severity: 'high',
+    evidence: 'package-lock.json line 412',
+  });
+  assert.equal(res.outcome.status, 'success');
+  assert.equal((await guard()).kind, 'allow');
+});
+```
+
+---
+
+## 6. 校验、安装与测试
 
 ```bash
 saturn mode check ./modes/code-audit

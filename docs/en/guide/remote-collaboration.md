@@ -2,6 +2,12 @@
 
 One gateway exposes one workspace. Members inspect authorized sessions, agents, history, and live runs; `collaborator` members submit work and send targeted steering; `lead` members also resolve tool approvals and control runs. **Model configurations and credentials remain strictly on the Host machine.**
 
+<SaturnDiagram
+  name="saturn-cli-architecture"
+  alt="Saturn CLI and Two-Account Isolated Remote Gateway Architecture"
+  caption="Remote CLI, HTTPS / HTTP v1 Gateway account, verified gateway pipe, and Host account isolation boundary"
+/>
+
 ## Role Matrix
 
 | Action | `observer` | `collaborator` | `lead` |

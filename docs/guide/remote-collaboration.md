@@ -2,6 +2,12 @@
 
 一个网关发布一个工作区。成员可以查看授权会话、代理、历史和正在执行的任务；`collaborator` 可以派发任务与定向纠偏；`lead` 还可以处理审批和控制运行。**模型配置和模型凭据始终只在 Host 所在机器使用。**
 
+<SaturnDiagram
+  name="saturn-cli-architecture"
+  alt="Saturn CLI 与双账户隔离远程网关架构图"
+  caption="远程 CLI、HTTPS / HTTP v1 网关账户、专用校验管道与 Host 账户的隔离边界"
+/>
+
 ## 角色权限矩阵
 
 | 操作 | `observer` | `collaborator` | `lead` |

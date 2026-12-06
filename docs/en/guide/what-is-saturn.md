@@ -6,17 +6,11 @@ Saturn is a local multi-agent runtime for security and engineering workflows. Us
 
 ## Layered Architecture
 
-<div class="saturn-only-light">
-
-![Saturn Runtime Architecture](/assets/saturn-architecture-light.svg)
-
-</div>
-
-<div class="saturn-only-dark">
-
-![Saturn Runtime Architecture](/assets/saturn-architecture-dark.svg)
-
-</div>
+<SaturnDiagram
+  name="saturn-architecture"
+  alt="Saturn Runtime Layered Architecture"
+  caption="Five-layer Saturn architecture: zero-I/O packages/core kernel with outer adapters for models, sandboxes, and SQLite"
+/>
 
 - **Single Host per Workspace (`apps/runtime-host`)**: One Runtime Host owns the workspace SQLite EventLog, artifact store, and Cordis root container. Both local CLI sessions and remote HTTP v1 gateway traffic flow through the shared protocol layer.
 - **Isolated Mode Scopes**: Each active Mode mounts in its own Cordis scope. When the last session or worker releases a scope, Saturn cleanly disposes its plugins, hooks, and tools without disrupting other sessions.
@@ -35,6 +29,7 @@ In short: pick a `--mode` for daily work, add **Skills / MCP** for quick capabil
 
 ## Next Steps
 
+- [Architecture & Runtime Principles](/en/guide/architecture): inspect the Runtime, CLI, event-sourcing, and execution flowcharts.
 - [3-Minute Quickstart](/en/guide/quickstart): install the CLI, run `/provider`, and complete your first task.
 - [Modes & Container Sandboxes](/en/guide/modes-and-sandboxes): explore official Mode bundles and Docker / gVisor / Sysbox isolation.
 - [Remote Team Collaboration](/en/guide/remote-collaboration): share a workspace safely with role-based access and auditing.

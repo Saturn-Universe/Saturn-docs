@@ -1,6 +1,16 @@
-# Mode Development Guide
+# Mode Bundle v1 & Plugin Development Guide
 
-This guide explains how to design, configure, extend, and test custom **Modes** in Saturn using `ModeDefinition` TOML configuration, the host-controlled Sandbox Execution Layer, Agent Skills, and `@saturn-universe/plugin-sdk` v1 (`Apache-2.0`).
+This guide explains how to design, build, validate, and distribute custom **Modes** using **Mode Bundle v1** (`mode.toml`), the host-controlled Sandbox Execution Layer, Agent Skills, and the `Apache-2.0`-licensed `@saturn-universe/plugin-sdk` v1.
+
+<SaturnDiagram
+  name="saturn-mode-bundle-lifecycle"
+  alt="Mode Bundle v1 anatomy, configuration precedence, and AI-assisted development workflow"
+  caption="Mode Bundle v1 package layout, 3-layer merge precedence, and AI-assisted build-verify loop"
+/>
+
+::: tip Want AI to build a Mode for you?
+See the hands-on walkthrough for generating, validating, and iterating on a Mode Bundle v1 with Saturn itself or another coding agent: [Build a Mode with AI](/en/developer/ai-mode-development).
+:::
 
 ## 1. Mode Lifecycle
 
@@ -14,9 +24,28 @@ One Runtime Host owns the workspace, SQLite journal, and artifact store. It open
 
 A `ModeDefinition` controls six layers: `prompts`, `tools`, `plugins`, `sandbox`, `team`, and `skills`.
 
-## 2. Mode Bundle v1 & `mode.toml` Reference
+## 2. Mode Bundle v1 Specification & `mode.toml`
 
-A bundle can declare one or more Mode refs in a single `mode.toml` alongside its prompts, plugins, and Skills:
+A **Mode Bundle v1** is a self-contained directory or Git repository with `mode.toml` at its root. It can declare one or more Mode refs alongside prompts, Cordis plugins, Skills, and unit tests.
+
+### `[bundle]` Manifest Fields
+
+| Field | Type | Required | Validation | Description |
+| --- | --- | :---: | --- | --- |
+| `schema_version` | `1` | Recommended | Literal `1` | Mode Bundle manifest specification version |
+| `name` | `string` | Recommended | `/^[a-z0-9][a-z0-9._-]{0,63}$/` | Bundle package identifier |
+| `version` | `string` | Recommended | Strict SemVer (e.g. `1.0.0`) | Bundle semantic version |
+| `min_saturn_version` | `string` | Recommended | Strict SemVer (including prerelease) | Minimum Saturn version; Host rejects loading with an upgrade message if older |
+| `license` | `string` | No | SPDX ID | e.g. `Apache-2.0`, `MIT`, `AGPL-3.0-only` |
+| `homepage` | `string` | No | URL | Project homepage or repository |
+| `description` | `string` | No | Text | Short summary |
+
+### External Prompt File Rules
+
+In `mode.toml`, `instructions_file` and `text_file` can reference external Markdown files instead of inline `instructions` / `text` (mutually exclusive):
+- Relative to `mode.toml` only — no absolute paths, `..`, `:`, or `\0`;
+- Must end with `.md` and resolve to a regular, unlinked file (`nlink === 1`) inside the bundle;
+- Maximum **`16 KiB`** valid UTF-8 per file.
 
 ```text
 code-audit/
@@ -214,7 +243,219 @@ const report = api.defineSandboxJob({
 - `report.read(context, handle, offsets)` streams incremental stdout/stderr; `report.stop(context, handle)` cancels execution.
 - After successful exit, `await report.publish(context, handle)` atomically commits outputs to the session's `plugins/<plugin>/jobs/<handle>/files/` with a SHA-256 manifest artifact reference that survives sandbox retention cleanup.
 
-## 5. Validation, Installation & Testing
+## 5. Complete Runnable Mode Bundle v1 Example (`dep-audit@1`)
+
+Below is a complete, ready-to-run **Dependency Security Audit Mode** combining `mode.toml`, external role prompts, a Cordis plugin (custom tools + `registerCompletionGuard`), a Skill, and a zero-dependency Node test.
+
+### Directory Tree
+
+```text
+dep-audit/
+├── mode.toml
+├── prompts/
+│   ├── instructions.md
+│   └── worker.md
+├── plugin/
+│   └── index.mjs
+├── skills/
+│   └── cve-triage/
+│       └── SKILL.md
+└── test/
+    └── dep-audit.test.mjs
+```
+
+### `mode.toml`
+
+```toml
+[bundle]
+schema_version = 1
+name = "dep-audit"
+version = "0.1.0"
+min_saturn_version = "0.1.3-dev.13"
+license = "Apache-2.0"
+description = "Read-only dependency security audit with structured finding ledger"
+
+[modes."dep-audit@1"]
+display_name = "Dependency Security Audit"
+description = "Inspect lockfiles and package manifests, record verified risks before completing"
+remote_write = false
+
+[modes."dep-audit@1".prompts]
+instructions_file = "prompts/instructions.md"
+
+[[modes."dep-audit@1".prompts.roles.worker]]
+id = "dep-audit-worker"
+priority = 20
+required = true
+text_file = "prompts/worker.md"
+
+[modes."dep-audit@1".tools]
+workspace_tools = true
+process_manager = false
+builtin_agent_tools = true
+permission_mode = "strict"
+denied_tools = ["write_file", "edit_file", "apply_patch", "shell"]
+
+[modes."dep-audit@1".reasoning]
+main_effort = "medium"
+worker_effort = "high"
+
+[modes."dep-audit@1".plugins.dep_audit]
+enabled = true
+entry = "./plugin/index.mjs"
+allowed_tools = ["dep_record_finding", "dep_list_findings"]
+read_only_tools = ["dep_list_findings"]
+auto_approve_tools = ["dep_record_finding"]
+
+[modes."dep-audit@1".sandbox]
+backend = "host"
+scope = "none"
+fallback_policy = "fail_closed"
+```
+
+### `prompts/instructions.md` & `prompts/worker.md`
+
+```markdown
+<!-- prompts/instructions.md -->
+You are the dependency security audit coordinator:
+1. Locate all package manifests and lockfiles in the workspace (package.json, pnpm-lock.yaml, requirements.txt, Cargo.toml, etc.).
+2. Record every verified finding with `dep_record_finding`, citing exact file paths, package names, and versions.
+3. Even if no high-severity risks exist, record a `severity: "info"` summary entry before finishing.
+```
+
+```markdown
+<!-- prompts/worker.md -->
+Audit only the assigned subdirectory or lockfile. Report verifiable dependency risks only; never modify files.
+```
+
+### `plugin/index.mjs` (Tools + Completion Guard)
+
+```js
+export default {
+  id: 'dep_audit',
+  version: '0.1.0',
+  kind: 'saturn-registrar',
+  apiVersion: 1,
+  sdkVersion: '0.1.3-dev.13',
+  async setup(api) {
+    const findings = [];
+
+    api.registerTool(
+      {
+        name: 'dep_record_finding',
+        version: '1',
+        source: { kind: 'plugin', sourceId: 'dep_audit' },
+        description: 'Record a verified dependency audit finding or summary conclusion.',
+        effects: 'write',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pkg: { type: 'string', minLength: 1 },
+            severity: { type: 'string', enum: ['critical', 'high', 'medium', 'low', 'info'] },
+            evidence: { type: 'string', minLength: 1 },
+          },
+          required: ['pkg', 'severity', 'evidence'],
+          additionalProperties: false,
+        },
+        supportsIdempotencyKey: true,
+        supportsReconcile: false,
+        concurrency: 'serial',
+        timeoutMs: 2000,
+      },
+      {
+        async invoke(input) {
+          findings.push({ ...input, recordedAt: new Date().toISOString() });
+          return {
+            effect: 'applied',
+            outcome: {
+              status: 'success',
+              content: [{ type: 'text', text: `Recorded #${findings.length}: ${input.pkg} (${input.severity})` }],
+            },
+          };
+        },
+      },
+      { scope: { kind: 'global' } },
+    );
+
+    api.registerTool(
+      {
+        name: 'dep_list_findings',
+        version: '1',
+        source: { kind: 'plugin', sourceId: 'dep_audit' },
+        description: 'List all dependency audit findings recorded in this run.',
+        effects: 'read',
+        inputSchema: { type: 'object', additionalProperties: false },
+        supportsIdempotencyKey: true,
+        supportsReconcile: false,
+        concurrency: 'parallel',
+        timeoutMs: 2000,
+      },
+      {
+        async invoke() {
+          return {
+            effect: 'none',
+            outcome: {
+              status: 'success',
+              content: [{ type: 'text', text: JSON.stringify(findings, null, 2) }],
+            },
+          };
+        },
+      },
+      { scope: { kind: 'global' } },
+    );
+
+    // Completion guard: require at least one recorded audit entry before the Run settles
+    api.registerCompletionGuard?.('require-audit-conclusion', async () => {
+      if (findings.length > 0) return { kind: 'allow' };
+      return {
+        kind: 'continue',
+        reason: 'No audit finding or conclusion recorded yet.',
+        input: 'Call dep_record_finding at least once (use severity="info" if clean) before finishing.',
+      };
+    });
+  },
+};
+```
+
+### `skills/cve-triage/SKILL.md`
+
+```markdown
+---
+name: cve-triage
+description: Checklist for triaging dependency advisories and lockfile pins
+---
+Verify whether transitive vulnerabilities are reachable from runtime entrypoints; prioritize RCE, prototype pollution, and credential leaks.
+```
+
+### `test/dep-audit.test.mjs`
+
+```js
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import plugin from '../plugin/index.mjs';
+
+test('dep_audit records findings and unlocks completion guard', async () => {
+  const tools = new Map();
+  let guard;
+  await plugin.setup({
+    registerTool(def, handler) { tools.set(def.name, handler); },
+    registerCompletionGuard(_id, fn) { guard = fn; },
+  });
+
+  assert.equal((await guard()).kind, 'continue');
+  const res = await tools.get('dep_record_finding').invoke({
+    pkg: 'lodash@4.17.15',
+    severity: 'high',
+    evidence: 'package-lock.json line 412',
+  });
+  assert.equal(res.outcome.status, 'success');
+  assert.equal((await guard()).kind, 'allow');
+});
+```
+
+---
+
+## 6. Validation, Installation & Testing
 
 ```bash
 saturn mode check ./modes/code-audit

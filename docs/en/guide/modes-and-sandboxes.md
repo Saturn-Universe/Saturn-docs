@@ -30,6 +30,12 @@ Switch Modes inside an open session using `/mode <name>` (for example, `/mode wi
 
 When a Mode defines `[modes."<ref>".sandbox]`, tool execution runs inside Saturn’s host-managed sandbox layer.
 
+<SaturnDiagram
+  name="saturn-sandbox-network"
+  alt="Container Sandbox and strict_proxy Egress Isolation Topology"
+  caption="Host trust boundary, per_run_and_worker container isolation, strict_proxy isolated bridge, and network modes"
+/>
+
 ### Backends & Lifecycle Scopes
 
 - **Backends (`backend`)**: `host`, `docker`, `gvisor`, `sysbox`

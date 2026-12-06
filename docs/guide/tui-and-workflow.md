@@ -2,6 +2,12 @@
 
 直接运行 `saturn` 即可进入终端工作台。TUI 采用增量历史排版与分级工具摘要，适合长会话与多智能体并行任务。
 
+<SaturnDiagram
+  name="saturn-execution-flow"
+  alt="Saturn 任务执行与人机协同流程图"
+  caption="单次 Run 在模型轮次、权限审批、`ask_operator`、并行子代理团队与完成守卫之间的完整执行流"
+/>
+
 ## 高频斜杠命令
 
 - **模型与推理控制**

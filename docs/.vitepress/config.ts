@@ -66,6 +66,7 @@ export default defineConfig({
             items: [
               { text: '什么是 Saturn', link: '/guide/what-is-saturn' },
               { text: '3 分钟快速开始', link: '/guide/quickstart' },
+              { text: '架构与运行原理', link: '/guide/architecture' },
             ],
           },
           {
@@ -80,7 +81,8 @@ export default defineConfig({
             text: 'Mode 与插件开发',
             items: [
               { text: '5 分钟创建第一个 Mode', link: '/developer/mode-quickstart' },
-              { text: 'Mode 与 Plugin 开发指南', link: '/developer/mode-development' },
+              { text: 'Mode Bundle v1 与 Plugin 指南', link: '/developer/mode-development' },
+              { text: '用 AI 实现自定义 Mode', link: '/developer/ai-mode-development' },
             ],
           },
           {
@@ -136,6 +138,7 @@ export default defineConfig({
             items: [
               { text: 'What is Saturn', link: '/en/guide/what-is-saturn' },
               { text: '3-Minute Quickstart', link: '/en/guide/quickstart' },
+              { text: 'Architecture & Principles', link: '/en/guide/architecture' },
             ],
           },
           {
@@ -150,7 +153,8 @@ export default defineConfig({
             text: 'Mode & Plugin Development',
             items: [
               { text: 'First Mode in 5 Minutes', link: '/en/developer/mode-quickstart' },
-              { text: 'Mode Development Guide', link: '/en/developer/mode-development' },
+              { text: 'Mode Bundle v1 & Plugin Guide', link: '/en/developer/mode-development' },
+              { text: 'Build a Mode with AI', link: '/en/developer/ai-mode-development' },
             ],
           },
           {

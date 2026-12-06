@@ -82,3 +82,26 @@
 .saturn-hero-canvas:active {
   cursor: grabbing;
 }
+
+.saturn-diagram {
+  margin: 20px 0 24px;
+  padding: 0;
+}
+
+.saturn-diagram-img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.dark .saturn-diagram-img {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.saturn-diagram-caption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}

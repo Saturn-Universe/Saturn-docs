@@ -2,6 +2,12 @@
 
 Run `saturn` to enter the interactive terminal workbench. The TUI uses incremental history layout and tiered tool summaries designed for long-running sessions and parallel subagent runs.
 
+<SaturnDiagram
+  name="saturn-execution-flow"
+  alt="Saturn Run Execution and Collaboration Flowchart"
+  caption="End-to-end execution flow across model turns, permission gates, ask_operator, parallel teams, and completion guards"
+/>
+
 ## High-Frequency Slash Commands
 
 - **Model & Reasoning Controls**

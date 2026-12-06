@@ -6,17 +6,11 @@ Saturn 是一个面向安全与工程工作流的本地多智能体运行时。�
 
 ## 分层架构
 
-<div class="saturn-only-light">
-
-![Saturn 运行架构图](/assets/saturn-architecture-light.svg)
-
-</div>
-
-<div class="saturn-only-dark">
-
-![Saturn 运行架构图](/assets/saturn-architecture-dark.svg)
-
-</div>
+<SaturnDiagram
+  name="saturn-architecture"
+  alt="Saturn Runtime 分层架构图"
+  caption="Saturn 五层架构：packages/core 为零外部 I/O 的纯领域内核，外层适配器对接模型、沙箱与 SQLite"
+/>
 
 - **单 Host 架构（`apps/runtime-host`）**：每个工作区由一个 Runtime Host 统一持有 SQLite EventLog、工件存储和 Cordis 根容器，所有会话和远程请求都经由协议层（IPC / HTTP v1 网关）与 Host 交互。
 - **隔离 Mode 作用域**：每个被使用的 Mode 挂载在独立的 Cordis Scope 中；切换 Mode 时按引用计数安全卸载旧插件与工具，不影响其他并发会话。
@@ -35,6 +29,7 @@ Saturn 是一个面向安全与工程工作流的本地多智能体运行时。�
 
 ## 下一步
 
+- [架构与运行原理](/guide/architecture)：查看完整 Runtime / CLI 架构图、事件溯源运行原理与任务执行流程图。
 - [3 分钟快速开始](/guide/quickstart)：安装 CLI、用 `/provider` 配置模型并跑通首次任务。
 - [Mode 生态与容器沙箱](/guide/modes-and-sandboxes)：了解官方 Mode Bundle 与 Docker / gVisor / Sysbox 隔离策略。
 - [远程团队协作与部署](/guide/remote-collaboration)：把工作区安全地开放给团队成员协同。
