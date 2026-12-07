@@ -1,0 +1,39 @@
+---
+description: Saturn release notes, upgrade guidance, and previous downloads.
+prev: false
+next: false
+---
+
+# Changelog
+
+[Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
+
+## v0.1.3
+
+2026-12-07 · [GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.3)
+
+### Multi-agent collaboration
+
+- Set `async_workers = true` and `max_depth = 2` in a Mode’s `team` table to let a parent Worker delegate and continue in the same turn. The Worker can call `team_wait` to yield its execution slot while waiting for any or all selected children. [Issue #97](https://github.com/Saturn-Universe/Saturn/issues/97)
+- The TUI distinguishes parents that are working from those waiting for children. Team status is restored when the client reconnects. [PR #99](https://github.com/Saturn-Universe/Saturn/pull/99)
+
+### Model requests and context
+
+- The compact tool set gives frequently used tools a stable position and discovers MCP tools on demand. Conversation history grows while it fits the context budget, with pruning and compaction triggered by token usage.
+- When you add a Provider, Saturn matches its endpoint, protocol, and model against models.dev to pick the cache settings automatically. Known official endpoints use built-in defaults if catalog data is incomplete. Providers with implicit caching handle it on their side. Cache hits depend on the model, endpoint, and reusable request prefix. [Issue #98](https://github.com/Saturn-Universe/Saturn/issues/98) · [PR #102](https://github.com/Saturn-Universe/Saturn/pull/102)
+
+### History storage and Host recovery
+
+Before upgrading an existing workspace, stop the Host and back up its runtime database and artifacts. If you downgrade, restore that pre-upgrade backup. Older Hosts cannot open an archived database. [Backup and restore](https://github.com/Saturn-Universe/Saturn/blob/main/docs/remote-access.md#备份与恢复)
+
+- New workspaces store Run history and artifacts in `$SATURN_HOME/workspaces/<workspace-path-sha256>/`. Workspaces with an existing `.saturn/runtime.sqlite` keep using that directory. Completed Runs can be archived in the background. Release archives also provide `saturn compact WORKSPACE` and `saturn export-sqlite WORKSPACE OUTPUT_DB`. [Issue #100](https://github.com/Saturn-Universe/Saturn/issues/100) · [PR #101](https://github.com/Saturn-Universe/Saturn/pull/101)
+- Host diagnostics include redacted IPC exception details. After local Host recovery, the CLI can resume following the same Run from its saved position. [Issue #95](https://github.com/Saturn-Universe/Saturn/issues/95) · [Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)
+
+### Tools and workflows
+
+- `saturn exec` supports managed, non-interactive Runs, with Provider routes configured through the environment. Host Workers run in their assigned directories, and child Workers can inherit their parent’s directory scope. [PR #94](https://github.com/Saturn-Universe/Saturn/pull/94)
+- Users who installed Saturn through npm can run `saturn update` or use `/update` in the TUI. [PR #51](https://github.com/Saturn-Universe/Saturn/pull/51)
+
+## v0.1.2
+
+Remote collaborators can submit tasks, message child agents, and steer Runs in Modes that allow remote writes. Leads can resolve tool approvals, cancel Runs, and resume Runs. Administrators can scope member access, review audit records, and back up workspace data. [0.1.2 release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.2)

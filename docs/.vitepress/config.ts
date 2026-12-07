@@ -51,6 +51,7 @@ export default defineConfig({
           { text: '远程协作', link: '/guide/remote-collaboration' },
           { text: 'Mode 开发', link: '/developer/mode-quickstart' },
           { text: '参考手册', link: '/reference/cli-and-slash' },
+          { text: '更新日志', link: '/changelog' },
           {
             text: '生态仓库',
             items: [
@@ -91,6 +92,7 @@ export default defineConfig({
               { text: 'CLI 与斜杠命令速查', link: '/reference/cli-and-slash' },
               { text: 'config.toml 配置参考', link: '/reference/configuration' },
               { text: 'FAQ、安全边界与开源许可', link: '/reference/faq-and-license' },
+              { text: '更新日志', link: '/changelog' },
             ],
           },
         ],
@@ -123,6 +125,7 @@ export default defineConfig({
           { text: 'Remote', link: '/en/guide/remote-collaboration' },
           { text: 'Build a Mode', link: '/en/developer/mode-quickstart' },
           { text: 'Reference', link: '/en/reference/cli-and-slash' },
+          { text: 'Changelog', link: '/en/changelog' },
           {
             text: 'Ecosystem',
             items: [
@@ -163,6 +166,7 @@ export default defineConfig({
               { text: 'CLI & Slash Commands', link: '/en/reference/cli-and-slash' },
               { text: 'Configuration (config.toml)', link: '/en/reference/configuration' },
               { text: 'FAQ, Security & License', link: '/en/reference/faq-and-license' },
+              { text: 'Changelog', link: '/en/changelog' },
             ],
           },
         ],

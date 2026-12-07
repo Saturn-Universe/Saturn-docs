@@ -1,0 +1,39 @@
+---
+description: Saturn 正式版本的变更、升级方式和历史下载。
+prev: false
+next: false
+---
+
+# 更新日志
+
+[安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
+
+## v0.1.3
+
+2026-12-07 · [GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.3)
+
+### 多代理协作
+
+- 在 Mode 的 `team` 表设置 `async_workers = true` 和 `max_depth = 2`，父 Worker 就能派发子任务并继续当前轮次。需要结果时可用 `team_wait` 等待所选子 Worker 中的任意一个或全部，等待期间会让出执行槽。[Issue #97](https://github.com/Saturn-Universe/Saturn/issues/97)
+- TUI 能区分正在工作的父 Worker 和等待子任务的父 Worker。重连时会恢复团队状态。[PR #99](https://github.com/Saturn-Universe/Saturn/pull/99)
+
+### 模型请求与上下文
+
+- 精简工具集固定常用工具的位置，MCP 工具按需发现。历史在上下文预算允许时继续追加，达到预算水位时再裁剪和压缩。
+- 添加 Provider 时，Saturn 按实际端点、协议与模型匹配 models.dev 的缓存能力，常规配置无需填写缓存字段。目录信息不完整时，已知官方端点沿用内置默认值。网关已提供的隐式缓存由网关处理。实际命中取决于模型、端点和可复用的请求前缀。[Issue #98](https://github.com/Saturn-Universe/Saturn/issues/98) · [PR #102](https://github.com/Saturn-Universe/Saturn/pull/102)
+
+### 历史存储与 Host 恢复
+
+升级已有工作区前，请停止 Host 并备份运行数据库及其配套工件。降级时请从升级前的备份恢复，旧版 Host 无法打开已归档的数据库。[备份与恢复](https://github.com/Saturn-Universe/Saturn/blob/main/docs/remote-access.md#备份与恢复)
+
+- 新工作区的运行历史和工件存放在 `$SATURN_HOME/workspaces/<workspace-path-sha256>/`。已有 `.saturn/runtime.sqlite` 的工作区沿用原目录。已结束的运行可在后台归档，归档发行包也提供 `saturn compact WORKSPACE` 和 `saturn export-sqlite WORKSPACE OUTPUT_DB`。[Issue #100](https://github.com/Saturn-Universe/Saturn/issues/100) · [PR #101](https://github.com/Saturn-Universe/Saturn/pull/101)
+- Host 诊断日志补充了脱敏的 IPC 异常详情。本地 CLI 在 Host 恢复后可从保存的事件位置继续跟踪同一个 Run。[Issue #95](https://github.com/Saturn-Universe/Saturn/issues/95) · [Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)
+
+### 工具与工作流
+
+- `saturn exec` 支持托管的非交互式运行，Provider 可通过环境配置指定。Host Worker 按分配的工作目录执行，子 Worker 可继承父 Worker 的目录范围。[PR #94](https://github.com/Saturn-Universe/Saturn/pull/94)
+- 已通过 npm 安装的用户可运行 `saturn update`，或在 TUI 中使用 `/update`。[PR #51](https://github.com/Saturn-Universe/Saturn/pull/51)
+
+## v0.1.2
+
+远程协作者可以在允许远程写入的 Mode 中提交任务、向子代理发言和纠偏。Lead 可以处理工具审批、取消或恢复 Run。管理员可管理成员访问范围、查看审计记录并备份工作区数据。[0.1.2 发布说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.2)
