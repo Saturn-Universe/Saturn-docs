@@ -8,6 +8,12 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## Unreleased
+
+- Each `default@1` worker now gets 100 model responses per turn by default. Rate limits follow the per-request retry policy. When a worker reaches its round limit, the main view shows its name and usage. [Issue #103](https://github.com/Saturn-Universe/Saturn/issues/103)
+- Following a local run now retries temporary connection failures during Host recovery from the last observed cursor. When the Host wakes from a long pause, it gives the SQLite worker time to deliver pending replies. [Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)
+- `saturn exec` and `saturn submit` accept the same short mode names as the interactive UI, including `--mode default`.
+
 ## v0.1.4-dev.1
 
 2026-12-07 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.1)

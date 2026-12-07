@@ -8,6 +8,12 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## 未发布
+
+- `default@1` 的子代理每次任务默认可获得 100 轮模型回复。遇到限流时，重试按单次请求的策略处理。子代理撞到轮数上限时，主界面显示其名字和已用轮数。[Issue #103](https://github.com/Saturn-Universe/Saturn/issues/103)
+- 跟踪本地任务时，Host 恢复过程中的短时连接超时会从原进度自动重试。Host 从长时间暂停中恢复后，会给 SQLite 工作线程时间返回已排队的结果。[Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)
+- `saturn exec` 和 `saturn submit` 支持与交互界面相同的模式简写，例如 `--mode default`。
+
 ## v0.1.4-dev.1
 
 2026-12-07 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.1)

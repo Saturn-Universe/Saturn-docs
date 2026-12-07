@@ -60,7 +60,7 @@ Check a profile against a separately selected catalog with `saturn provider test
 | `max_steps` | `int \| "unlimited"` | `20000` | `0` (unlimited) | Max execution steps per Run |
 | `max_total_tokens` | `int \| "unlimited"` | `10000000` | `0` (unlimited) | Total token budget across a Run |
 | `max_turns` | `int \| "unlimited"` | `10000` | Unlimited | Max turns per Run |
-| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | `25` | Max model attempts per subagent |
+| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | On main, `100` for `default@1`, `25` for other modes without a configured limit | Model responses per worker turn. Attempts without a response, including HTTP 429 retries, follow the per-request retry policy. The published v0.1.4-dev.1 defaults to `25` and counts all requests |
 | `wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | Unlimited | Run wall-clock deadline (ms) |
 | `subagent_wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | `900000` (15m) | Subagent wall-clock deadline (ms) |
 | `model_timeout_ms` | `int > 0` | `600000` (10m) | `300000` | Single model request timeout (ms) |
@@ -267,7 +267,7 @@ max_model_attempts = 0
 max_tool_calls = 0
 max_steps = 0
 max_total_tokens = 0
-subagent_max_model_attempts = 25
+# subagent_max_model_attempts = 100  # Override the selected mode's default
 subagent_wall_time_ms = 900000
 model_timeout_ms = 120000
 max_parallel_tools = 4
