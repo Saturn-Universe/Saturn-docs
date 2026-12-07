@@ -8,7 +8,12 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
-## 未发布
+## v0.1.4-dev.2
+
+2026-12-07 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.2)
+
+- 长任务接近模型输入上限时会先缩短较早的工具结果，必要时整理历史并继续。原工具结果仍可查询，重启后也能沿用整理后的会话。[Issue #116](https://github.com/Saturn-Universe/Saturn/issues/116)
+- 推理模型生成摘要时会为推理和正文预留输出空间。摘要截断时会在同一时限内再尝试一次；如果仍未成功，`/compact` 会显示原因，保留原历史。[Issue #117](https://github.com/Saturn-Universe/Saturn/issues/117)
 
 - `default@1` 的子代理每次任务默认可获得 100 轮模型回复。遇到限流时，重试按单次请求的策略处理。子代理撞到轮数上限时，主界面显示其名字和已用轮数。[Issue #103](https://github.com/Saturn-Universe/Saturn/issues/103)
 - 跟踪本地任务时，Host 恢复过程中的短时连接超时会从原进度自动重试。Host 从长时间暂停中恢复后，会给 SQLite 工作线程时间返回已排队的结果。[Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)

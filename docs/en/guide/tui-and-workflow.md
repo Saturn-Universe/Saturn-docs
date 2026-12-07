@@ -27,7 +27,7 @@ Use `/resume` to pick a session. Select **加载更早的会话** at the end of 
   - `/mode [name|name@version]`: inspect available Modes or switch Modes in an idle session;
   - `/new [title]`: create and switch to a new session;
   - `/resume [sessionId|runId]`: open recent sessions immediately from a read-only SQLite snapshot, or continue a paused run;
-  - `/compact`: compact conversation context;
+  - `/compact`: summarize earlier conversation while keeping recent work. Long tasks automatically make room as they approach the input limit. If the model cannot produce a complete summary, the UI shows the reason. Use `/compact --summary "progress and constraints to keep"` to supply your own.
   - `/export [path]`: export the full session as JSONL.
 - **Live Intervention & Observability**
   - **Type and press `Enter` while a run is active** (or run `/steer <message>`): queue or inject live steering without cancelling the run;

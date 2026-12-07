@@ -8,7 +8,12 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
-## Unreleased
+## v0.1.4-dev.2
+
+2026-12-07 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.2)
+
+- Long tasks shorten older tool results and summarize earlier conversation as needed to stay within the model input budget. Original tool results remain available, and the shorter history survives restarts. [Issue #116](https://github.com/Saturn-Universe/Saturn/issues/116)
+- Summary requests on reasoning models reserve room for reasoning and visible text. A truncated response gets one retry within the same deadline. If summarization still fails, `/compact` shows the reason and preserves the original history. [Issue #117](https://github.com/Saturn-Universe/Saturn/issues/117)
 
 - Each `default@1` worker now gets 100 model responses per turn by default. Rate limits follow the per-request retry policy. When a worker reaches its round limit, the main view shows its name and usage. [Issue #103](https://github.com/Saturn-Universe/Saturn/issues/103)
 - Following a local run now retries temporary connection failures during Host recovery from the last observed cursor. When the Host wakes from a long pause, it gives the SQLite worker time to deliver pending replies. [Issue #96](https://github.com/Saturn-Universe/Saturn/issues/96)
