@@ -42,6 +42,7 @@ saturn update          # 检查并安装最新版本
 | `/permission [strict\|default\|full]` | 调整工具审批模式 |
 | `/new [title]` | 新建并切换到新会话 |
 | `/resume [sessionId\|runId]` | 快速选择最近会话或恢复暂停任务 |
+| `/reconcile` | 查看当前任务中结果未知的操作并交互核对 |
 | `/team [--preset\|--concurrency\|--max-members\|--file]` | 启动多智能体团队或查看团队状态 |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | 查看或开关当前会话的 Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | 查看与管理 MCP 服务及工作区信任 |
@@ -51,7 +52,7 @@ saturn update          # 检查并安装最新版本
 | `/board` | 显示当前 Mode 插件提供的 Web 看板地址 |
 | `/usage` | 查看上下文占用、Token、速率与花费 |
 | `/compact` | 手动压缩上下文 |
-| `/export [path]` | 导出完整会话为 JSONL |
+| `/export [path]` | 导出完整会话为 JSONL。目标已存在时保留原文件并提示换名 |
 | `/config [show\|check\|init]` | 查看、校验或初始化用户配置 |
 | `/cancel` | 取消当前运行 |
 | `/update` | 检查并安装 Saturn 更新 |

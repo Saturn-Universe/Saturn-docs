@@ -242,6 +242,7 @@ const report = api.defineSandboxJob({
 - `report.start(context)` launches the job and returns a handle (idempotency-key replay recovers its reservation).
 - `report.read(context, handle, offsets)` streams incremental stdout/stderr; `report.stop(context, handle)` cancels execution.
 - After successful exit, `await report.publish(context, handle)` atomically commits outputs to the session's `plugins/<plugin>/jobs/<handle>/files/` with a SHA-256 manifest artifact reference that survives sandbox retention cleanup.
+- From v0.1.4-dev.1, starting a job with declared outputs records a pending delivery. The Host verifies those outputs before completing the run and can reopen the original offline job directory after a restart. If delivery cannot be confirmed, the run reports `JOB_EXPORT_FAILED` and `on_success` retains the directory for recovery.
 
 ## 5. Complete Runnable Mode Bundle v1 Example (`dep-audit@1`)
 

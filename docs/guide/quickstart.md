@@ -13,6 +13,8 @@ npm install -g @saturn-universe/cli
 saturn
 ```
 
+试用 **v0.1.4-dev.1** 可运行 `npm install -g @saturn-universe/cli@0.1.4-dev.1`。后续希望跟随开发版可执行 `npm install -g @saturn-universe/cli@dev`，不指定版本时安装稳定版。
+
 首次进入 TUI 后，直接输入 `/provider` 打开交互式配置向导：
 
 1. 选择内置服务商（OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、OpenCode Go / Zen）或自定义端点；

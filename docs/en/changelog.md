@@ -8,6 +8,15 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.1
+
+2026-12-07 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.1)
+
+- Workspace tasks keep running when you leave the interactive UI. Recovery distinguishes a network interruption from a tool write whose result still needs checking.
+- When the main agent finishes, the team waits for active descendants before archiving their sessions. Previously, an early archive could fail the entire run. [Issue #111](https://github.com/Saturn-Universe/Saturn/issues/111)
+- Provider setup uses the effective workspace catalog. Chinese conversation compaction uses the same text estimate as the Host and checks for a truncated summary.
+- Session export preserves existing files. Container file reading handles UTF-8 page boundaries and lines beyond the first chunk. A failed sandbox output delivery is reported before the run can complete.
+
 ## v0.1.3
 
 2026-12-07 · [GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.3)

@@ -42,6 +42,7 @@ Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`
 | `/permission [strict\|default\|full]` | Change tool approval policy |
 | `/new [title]` | Start a new session |
 | `/resume [sessionId\|runId]` | Pick a recent session or resume a paused run |
+| `/reconcile` | Review unresolved tool actions in the current run |
 | `/team [--preset\|--concurrency\|--max-members\|--file]` | Launch or inspect an agent team |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | Inspect or toggle active Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
@@ -51,7 +52,7 @@ Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`
 | `/board` | Show the active Mode plugin’s web board URL |
 | `/usage` | Inspect context window usage, tokens, rate, and estimated cost |
 | `/compact` | Manually compact conversation context |
-| `/export [path]` | Export the full session as JSONL |
+| `/export [path]` | Export the full session as JSONL to a new file. An existing path is preserved. |
 | `/config [show\|check\|init]` | Inspect, check, or initialize user config |
 | `/cancel` | Cancel the active run |
 | `/update` | Check for and install Saturn updates |
