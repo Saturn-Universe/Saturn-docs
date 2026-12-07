@@ -249,6 +249,8 @@
 - **`[modes."<ref>".compaction]`**：
   - `enabled`（布尔）、`threshold_ratio`（`(0, 1]`）、`max_headroom_tokens`（`>= 0`）、`headroom_ratio`（`[0, 1]`）、`min_recent_steps`（`>= 0`）、`tail_window_ratio`（`[0, 1]`）、`preflight_window_ratio`（`(0, 1]`）、`max_halvings`（`>= 0`）、`min_prefix_chars`（`>= 0`）、`summary_timeout_ms`（`> 0`）。
 
+长任务同时受模型总窗口和单次请求可用输入额度约束。假设总窗口为 `W`、扣除输出预留和安全余量后的输入额度为 `I`，自动整理的阈值为 `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`。这三个配置项默认分别为 `0.78`、`65536`、`0.22`。例如总窗口 1,000,000、预留输出 384,000、安全余量 64 时，可用输入为 615,936，达到 550,400 后会先裁剪较早的工具结果，仍需空间时再提交摘要。
+
 ---
 
 ## 8. 生产级完整配置示例

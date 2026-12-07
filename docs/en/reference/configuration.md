@@ -245,6 +245,8 @@ Web tools execute on the **Host** (container sandboxes retain their own isolated
 - **`[modes."<ref>".retry]`**: `model_max_attempts_per_call` (default `3`), `tool_max_attempts_per_call` (default `1`), `base_delay_ms` (default `2000`), `max_delay_ms` (default `5000`), `transport_base_delay_ms` (default `2000`), `transport_max_delay_ms` (default `30000`).
 - **`[modes."<ref>".compaction]`**: `enabled`, `threshold_ratio` (`(0, 1]`), `max_headroom_tokens`, `headroom_ratio` (`[0, 1]`), `min_recent_steps`, `tail_window_ratio` (`[0, 1]`), `preflight_window_ratio` (`(0, 1]`), `max_halvings`, `min_prefix_chars`, `summary_timeout_ms`.
 
+Long tasks account for both the total model window `W` and the input budget `I` after reserving output tokens and a safety margin. The trigger is `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`. The three settings default to `0.78`, `65536`, and `0.22`, respectively. A 1,000,000-token window with 384,000 tokens reserved for output and a 64-token safety margin leaves 615,936 tokens for input. At 550,400 tokens Saturn prunes older tool results and commits a summary if it still needs room.
+
 ---
 
 ## 8. Complete Production Example
