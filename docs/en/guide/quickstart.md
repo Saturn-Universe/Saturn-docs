@@ -10,10 +10,9 @@
 
 ```bash
 npm install -g @saturn-universe/cli
+# npm install -g @saturn-universe/cli@dev
 saturn
 ```
-
-To try **v0.1.4-dev.1**, run `npm install -g @saturn-universe/cli@0.1.4-dev.1`. Run `npm install -g @saturn-universe/cli@dev` to follow later development releases. The unqualified install tracks stable releases.
 
 Once inside the TUI, type `/provider` to open the interactive setup wizard:
 
