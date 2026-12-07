@@ -31,6 +31,16 @@ saturn update          # 检查并安装最新版本
 
 更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。
 
+### 在 CI 中运行任务
+
+在 CI 任务的环境中设置 `SATURN_PROVIDER_BASE_URL`、`SATURN_PROVIDER_PROTOCOL` 和 `SATURN_PROVIDER_MODEL`，并用 CI 的密钥管理功能注入 `SATURN_PROVIDER_API_KEY`。如果密钥已有变量名（例如 `TEAM_MODEL_KEY`），可将 `SATURN_PROVIDER_CREDENTIAL_REF` 设为 `env:TEAM_MODEL_KEY`。
+
+```bash
+saturn exec --text "总结这次提交的改动" --json
+```
+
+`exec` 会持续输出任务进度。任务结束后，工作区 Host 继续运行。工作区空闲时可运行 `saturn shutdown` 关闭它。
+
 ## TUI 斜杠命令
 
 | 命令 | 作用 |

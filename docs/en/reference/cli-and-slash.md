@@ -31,6 +31,16 @@ saturn update          # Check for and install CLI updates
 
 Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
 
+### Run a task in CI
+
+Set `SATURN_PROVIDER_BASE_URL`, `SATURN_PROVIDER_PROTOCOL`, and `SATURN_PROVIDER_MODEL` in the job environment. Supply `SATURN_PROVIDER_API_KEY` through your CI secret store. If the key already has a variable name such as `TEAM_MODEL_KEY`, set `SATURN_PROVIDER_CREDENTIAL_REF` to `env:TEAM_MODEL_KEY`.
+
+```bash
+saturn exec --text "Summarize the changes in this commit" --json
+```
+
+`exec` streams progress as the task runs. The workspace Host keeps running after the task finishes. Once the workspace is idle, use `saturn shutdown` to stop it.
+
 ## TUI Slash Commands
 
 | Command | Action |
