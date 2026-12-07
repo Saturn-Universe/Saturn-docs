@@ -242,6 +242,7 @@ const report = api.defineSandboxJob({
 - `report.start(context)` 启动作业并返回句柄（按相同幂等键重放可找回预留句柄）；
 - `report.read(context, handle, offsets)` 增量读取 stdout/stderr，`report.stop(context, handle)` 取消运行；
 - 进程成功退出后，`await report.publish(context, handle)` 原子发布声明产物至会话的 `plugins/<plugin>/jobs/<handle>/files/` 并返回带 SHA-256 与字节数的清单工件引用（不受沙箱 TTL 清理影响）。
+- 自 v0.1.4-dev.1 起，带声明产物的作业在启动前记录待交付项。Host 在任务完成前核验产物。重启后会尝试从原离线作业目录继续交付。无法确认交付时会报告 `JOB_EXPORT_FAILED`，采用 `on_success` 保留策略时可从原目录找回文件。
 
 ## 5. 完整可运行 Mode Bundle v1 示例（`dep-audit@1`）
 

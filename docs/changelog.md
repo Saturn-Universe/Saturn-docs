@@ -8,6 +8,14 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.1
+
+2026-12-07 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.1)
+
+- 退出一个客户端后，工作区任务继续执行。恢复界面区分模型断线和写入结果待核对，显示相应动作。
+- Provider 设置按当前工作区实际加载的目录验证。中文对话压缩采用与 Host 一致的文本估算，并检查摘要是否被截断。
+- 导出会话时保留同名文件。容器文件读取支持跨页中文字符及大行号。沙箱产物交付失败会在任务完成前报告。
+
 ## v0.1.3
 
 2026-12-07 · [GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.3)

@@ -2,6 +2,10 @@
 
 Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). You can also pass a standalone file via `--config <path>`. Validate syntax, schemas, and invariants at any time with `saturn config check`.
 
+Starting with v0.1.4-dev.1, a workspace configuration takes precedence for a matching Provider ID or profile name and for the default profile. Other Providers in the user configuration remain available. `--config` selects an independent catalog. If reloading is deferred while another task is active, the saved settings can be loaded after that task ends.
+
+Check a profile against a separately selected catalog with `saturn provider test <profile> --config <file>`.
+
 ::: tip Precedence & Trust Rules
 - **Mode merge precedence**: Built-in `default@1` → `$SATURN_HOME/modes/*/mode.toml` (sorted by directory name) → `[modes."<ref>"]` overrides in `~/.saturn/config.toml` or `--config` (omitted fields are preserved).
 - **Executable plugin trust boundary**: Only `$SATURN_HOME/modes/`, `~/.saturn/config.toml`, and explicit `--config` files may enable executable plugins.
