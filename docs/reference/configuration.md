@@ -60,7 +60,7 @@
 | `max_steps` | `int \| "unlimited"` | `20000` | `0`（不限） | 单次 Run 最大执行步数 |
 | `max_total_tokens` | `int \| "unlimited"` | `10000000` | `0`（不限） | 单次 Run 总 Token 上限 |
 | `max_turns` | `int \| "unlimited"` | `10000` | 不限 | 单次 Run 最大 Turn 数 |
-| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | `25` | 单个子代理最大模型请求次数 |
+| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | 主干 `default@1` 为 `100`，其他模式未配置时为 `25` | 每个子代理单次 Turn 的模型回复轮数。429 等未得到回复的重试单独受重试策略限制。v0.1.4-dev.1 的默认值为 `25`，按请求次数计数 |
 | `wall_time_ms` | `int \| "unlimited"` | `86400000`（24h） | 不限 | 单次 Run 墙钟超时（毫秒） |
 | `subagent_wall_time_ms` | `int \| "unlimited"` | `86400000`（24h） | `900000`（15m） | 单个子代理墙钟超时（毫秒） |
 | `model_timeout_ms` | `int > 0` | `600000`（10m） | `300000` | 单次模型请求超时（毫秒） |
@@ -271,7 +271,7 @@ max_model_attempts = 0
 max_tool_calls = 0
 max_steps = 0
 max_total_tokens = 0
-subagent_max_model_attempts = 25
+# subagent_max_model_attempts = 100  # 可覆盖所选模式的默认值
 subagent_wall_time_ms = 900000
 model_timeout_ms = 120000
 max_parallel_tools = 4
