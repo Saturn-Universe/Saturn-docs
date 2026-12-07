@@ -2,7 +2,7 @@
 
 执行 `/provider`、`saturn provider add` 或 `saturn config init` 后，用户级配置保存在 `~/.saturn/config.toml`（若设置了环境变量 `SATURN_HOME`，则位于 `$SATURN_HOME/config.toml`）。命令行也可通过 `--config <path>` 指定独立配置文件。随时运行 `saturn config check` 校验语法、Schema 与不变量。
 
-自 v0.1.4-dev.1 起，工作区配置优先决定同名 Provider、同名 profile 和工作区默认模型，其余 Provider 由用户配置补充。显式 `--config` 使用独立目录。若有任务正在运行而暂缓重载，配置已保存，任务结束后可再次加载。
+自 v0.1.4-dev.1 起，工作区配置优先决定同名 Provider、同名 profile 和工作区默认模型，其余 Provider 由用户配置补充。指定 `--config <文件>` 时，以该文件中的 Provider 列表为准。若有任务正在运行而暂缓重载，配置已保存，任务结束后可再次加载。
 
 若要验证某个独立配置实际使用的模型，可执行 `saturn provider test <profile> --config <file>`。
 

@@ -10,9 +10,9 @@ Run `saturn` to enter the interactive terminal workbench. The TUI uses increment
 
 ## Returning to a task
 
-In v0.1.4-dev.1, exiting the terminal detaches it from the workspace Host. Open the session again to follow the same task. If the task paused, type `continue`. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
+In v0.1.4-dev.1, you can leave the interactive UI while the workspace Host continues a submitted task. Open the session again to follow the same task. If the task paused, type `continue`. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
-Use `/reconcile` in a paused session to inspect the unresolved operation and available evidence. Only confirm an outcome you can verify. After a model connection interruption, `continue` resumes the task. An intentional cancellation ends it.
+Use `/reconcile` in a paused session to inspect the unresolved operation and available evidence. Only confirm an outcome you can verify. After a model connection interruption, `continue` resumes the task. An intentional cancellation ends it. In scripts, `saturn exec` follows its own task and requests cancellation if you interrupt the command or its `--timeout-ms` expires.
 
 Use `/resume` to pick a session. Select **加载更早的会话** at the end of the list to see older sessions. A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
 
