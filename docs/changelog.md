@@ -8,6 +8,27 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.3
+
+2026-12-09 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.3)
+
+### 运行恢复与完成门禁
+
+- 只读工具（含声明 `readOnlyHint` 的 MCP 工具）支持自动重试，写锁可在确认原进程退出后自动解除；普通审批到期后会向模型交回 `APPROVAL_EXPIRED` 错误并继续原轮次，完成守卫按退避重检并在耗尽时保留检查点。[#131](https://github.com/Saturn-Universe/Saturn/issues/131) · [PR #135](https://github.com/Saturn-Universe/Saturn/pull/135)
+- 完成门禁基于确定性证据验收，证据缺失与明确阻断分别收口为 `COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`（`saturn exec` 退出码 `4`）；流式干净 EOF、HTTP `408`/`499` 支持自动重试，紧急压缩裁剪尾部大工具输出后仍可按调用 ID 查询原文，SQLite 锁冲突与通道超时通过原请求身份重投恢复。[#132](https://github.com/Saturn-Universe/Saturn/issues/132) · [#133](https://github.com/Saturn-Universe/Saturn/issues/133) · [PR #130](https://github.com/Saturn-Universe/Saturn/pull/130)
+- 容器沙箱支持席位排队、8 MiB 进程输出首尾保留、OOM 重建沿用 `/workspace` 与进程组退出确认；MCP 工具摘要排除 `serverInfo.version` 以减少无关缓存失效，自定义 Mode 子代理默认获得 100 次模型尝试上限与 15 分钟软收尾窗口。[#134](https://github.com/Saturn-Universe/Saturn/issues/134)
+
+### TUI 视觉、交互与斜杠命令
+
+- 适配浅色与深色终端配色，升级 Markdown 标题层级、代码块分割栏与纯文本框选复制、链接 URL 保留、表格分隔线及中窄屏状态摘要；输入框顶部优先保留权限与沙箱徽章并支持 `Shift+Enter` 换行。[#122](https://github.com/Saturn-Universe/Saturn/issues/122) · [PR #136](https://github.com/Saturn-Universe/Saturn/pull/136)
+- `/btw` 与选择浮层支持鼠标滚轮与 `Space` 分页、按 `c`/`Ctrl+Y` 复制回答；`/cancel` 可在任务运行期间立即执行；自然语言「继续」仅在存在暂停/未确认工作时路由到 `/resume`；`/permission`、`/effort`、`/model`、`/mode` 默认仅当前会话生效，传入 `--save` 后持久化写入全局配置。[#123](https://github.com/Saturn-Universe/Saturn/issues/123)
+
+### 安装引导、MCP / Skill CLI 与 Mode 开发闭环
+
+- 一键安装脚本不再因缺少 Docker 而整体失败（支持 `--no-docker` / `-NoDocker` 与 `--registry` / `-Registry`）；Provider 向导自动识别标准环境变量并支持本机回环端点无密钥接入，修复短终端裁剪与凭据孤儿清理，TOML 解析失败给出行列定位。[#124](https://github.com/Saturn-Universe/Saturn/issues/124) · [#125](https://github.com/Saturn-Universe/Saturn/issues/125) · [PR #137](https://github.com/Saturn-Universe/Saturn/pull/137)
+- 远程 CLI、网关与沙箱清理补齐 `-C`/`--json` 全局解析、审批理由展示、`--all --yes` 与运行中容器确认防护。[#126](https://github.com/Saturn-Universe/Saturn/issues/126) · [#128](https://github.com/Saturn-Universe/Saturn/issues/128)
+- 新增 `saturn mcp test` / `saturn mcp tools`、`saturn skill show` / `saturn skill check`、`saturn mode create` / `saturn mode show`；MCP 支持 `--env-ref` / `--token-stdin` 与配置冲突告警，Skill `--force` 改为原子备份回滚替换，Mode 检查静态校验 `package.json` 预发布 SemVer 依赖并简化 `api.registerTool` 默认元数据。[#127](https://github.com/Saturn-Universe/Saturn/issues/127) · [#129](https://github.com/Saturn-Universe/Saturn/issues/129)
+
 ## v0.1.4-dev.2
 
 2026-12-07 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.2)

@@ -17,7 +17,7 @@ saturn
 Once inside the TUI, type `/provider` to open the interactive setup wizard:
 
 1. Pick a built-in provider preset (OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, OpenCode Go / Zen) or a custom endpoint;
-2. Enter your API key or bind an environment variable;
+2. Enter your API key or bind an environment variable (standard variables such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, and `OPENROUTER_API_KEY` are detected automatically; local loopback endpoints such as Ollama/vLLM can skip credentials);
 3. Probe available models, choose your default model, and run a connectivity test.
 
 You can also configure providers from your shell before launching:
@@ -35,7 +35,7 @@ At the Saturn prompt, try:
 
 ### CLI and Container Image
 
-Start Docker first, then run the installer for your platform (pulls `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest` by default):
+Run the installer for your platform (pulls `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest` by default). Docker is optional for host-only execution; if Docker is unavailable, the installer warns and skips pulling the image. Pass `--no-docker` / `-NoDocker` to skip the image explicitly, or `--registry` / `-Registry` to use a custom npm registry:
 
 ::: code-group
 

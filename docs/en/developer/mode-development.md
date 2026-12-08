@@ -201,18 +201,24 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` defines the versioned plugin contract (`Apache-2.0`, usable for open-source or proprietary plugins):
 
-- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `defineSaturnPlugin`, `defineCordisPlugin`, `validatePluginCompatibility`
+- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.3'`, `defineSaturnPlugin`, `defineCordisPlugin<Config, Context>`, `validatePluginCompatibility` (package checks pass `{ includePrerelease: true }` for `dependencies`/`peerDependencies` and exempt `devDependencies`)
 - **`SaturnPluginRegistrarV1` surface**:
 
 | Member | Purpose |
 | --- | --- |
 | `pluginId` / `pluginVersion` / `workspaceRoot` / `logger` | Plugin identity, workspace root, and structured Pino logger |
-| `registerTool(definition, handler, options?)` | Registers a tool (`global`, `role`, or `agentSession` scope) and returns a disposer |
+| `registerTool(definition, handler, options?)` | Registers a tool (`source`/`version`/`supportsIdempotencyKey`/`supportsReconcile` optional; defaults filled by Host); returns a disposer |
 | `registerModelProfile(profile)` | Contributes a `ProviderProfile` |
 | `registerContextProvider(provider, options?)` | Injects prompt or background sections during context assembly |
 | `registerHook(hook, options?)` | Registers `RuntimeHooks` (such as `evaluateToolPermission`) |
 | `defineSandboxJob(spec)` | Binds an in-image executable for deterministic offline sandbox jobs |
 | `registerSandboxConfigProvider(provider)` | Dynamically provides `run`/`session`-scoped sandbox proxy, `/readonly/` CA mounts, and env vars |
+| `resolveSessionPaths(sessionId)` | Resolves workspace-contained per-session directories (`sessionDir` / `assetsDir` / `pluginDataDir`) owned by this plugin |
+| `resolveWorkspaceAssignment(context)` | Returns the caller's team role (`main` / `worker`) and optional `workSubpath` |
+| `syncWorkspaceSubpaths(context, subpaths)` | Mirrors newly created Host workspace paths into an active sandboxed main container |
+| `onWorkerLifecycle(listener)` | Subscribes to Worker sandbox lifecycle events (`started` / `completed`) |
+| `registerSecret(value)` / `redactValue(value)` | Registers secrets with the Host redactor and redacts structured log/export values |
+| `reportStatus(status)` | Reports non-sensitive plugin status fields (e.g., `boardUrl`) for `/board` and sidebar display |
 | `queryToolExecutions(query?)` | Pages redacted settled tool execution records and artifact refs for the current Run (default 20, max 50) |
 | `registerCompletionGuard(id, guard)` | Evaluates whether a Run can finish (`allow`), wait (`wait`), or admit a follow-up Coordinator turn (`continue`) |
 | `bindCoordinatorWake(runId?)` | Captures a wake handle from a Run callback to wake the Coordinator when external state changes |
@@ -242,7 +248,7 @@ const report = api.defineSandboxJob({
 - `report.start(context)` launches the job and returns a handle (idempotency-key replay recovers its reservation).
 - `report.read(context, handle, offsets)` streams incremental stdout/stderr; `report.stop(context, handle)` cancels execution.
 - After successful exit, `await report.publish(context, handle)` atomically commits outputs to the session's `plugins/<plugin>/jobs/<handle>/files/` with a SHA-256 manifest artifact reference that survives sandbox retention cleanup.
-- From v0.1.4-dev.1, starting a job with declared outputs records a pending delivery. The Host verifies those outputs before completing the run and can reopen the original offline job directory after a restart. If delivery cannot be confirmed, the run reports `JOB_EXPORT_FAILED` and `on_success` retains the directory for recovery.
+- Starting a job with declared outputs records a pending delivery before launch. The Host verifies those outputs before completing the run and can reopen the original offline job directory after a restart. If delivery cannot be confirmed, the run reports `JOB_EXPORT_FAILED` and `on_success` retains the directory for recovery.
 
 ## 5. Complete Runnable Mode Bundle v1 Example (`dep-audit@1`)
 
@@ -459,13 +465,15 @@ test('dep_audit records findings and unlocks completion guard', async () => {
 ## 6. Validation, Installation & Testing
 
 ```bash
-saturn mode check ./modes/code-audit
-saturn mode install ./modes/code-audit
+saturn mode create code-audit
+saturn mode check ./code-audit
+saturn mode install ./code-audit
 saturn mode list --json
+saturn mode show code-audit --json
 saturn mode check
 ```
 
-For Git installs (`saturn mode install <git-url> --ref <tag>`), `mode.toml` must sit at the repository root. Inside the Saturn repository, run the Mode and Plugin suites:
+Use `saturn mode create <name>` to scaffold a complete bundle (`mode.toml`, prompts, starter plugin, skill, and `package.json`). Installation accepts local directories, `github:owner/repo[/subpath]` shorthand, or Git URLs (`mode.toml` at repository root, supporting `--ref`, `--name`, `--force`, and `--json`). `saturn mode check` also validates SDK/Cordis SemVer ranges in `package.json` and reports sandbox warnings such as `strict_proxy` with `host`. Inside the Saturn repository, run the Mode and Plugin suites:
 
 ```bash
 pnpm exec vitest run tests/single-host-mode.test.ts tests/external-plugins.test.ts packages/context/src/removed-tool-history.test.ts

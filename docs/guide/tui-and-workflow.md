@@ -10,7 +10,7 @@
 
 ## 回到中断的任务
 
-在 v0.1.4-dev.1 中，退出交互界面后，工作区 Host 会继续执行已提交的任务。重新打开会话即可查看原任务。任务暂停时可以输入“继续”。遇到可能已生效的工具操作，界面会引导你先核对该操作。
+退出交互界面后，工作区 Host 会继续执行已提交的任务。重新打开会话即可查看原任务。存在暂停任务或未确认提交时，输入“继续”会恢复任务（正常结束的对话之后输入“继续”则会作为普通提问发送给模型）。遇到可能已生效的工具操作，界面会引导你先核对该操作。
 
 工具结果待核对时，在暂停的会话运行 `/reconcile`，查看对应操作及可用证据，只确认能查实的结果。模型连接中断后，输入“继续”恢复任务。主动取消则会结束该任务。脚本里运行的 `saturn exec` 会一直跟踪自己的任务；中断该命令或达到 `--timeout-ms` 时，CLI 会请求取消这条任务。
 
@@ -20,19 +20,22 @@
 
 - **模型与推理控制**
   - `/provider`：打开 TUI 内交互式服务商配置向导，随时添加或更新模型服务；
-  - `/model [profile|default]`：切换当前会话模型；
-  - `/effort <level|off|default>`：调整当前模型的思考强度；
-  - `/effort worker <level|off|default>`：单独覆盖子代理的思考强度。
-- **会话与模式控制**
-  - `/mode [name|name@version]`：查看可用 Mode 或在空闲会话中热切换 Mode；
+  - `/model [profile|default] [--save]`：切换当前会话模型（加 `--save` 可写入 `~/.saturn/config.toml`）；
+  - `/effort <level|off|default> [--save]`：调整当前模型的思考强度（加 `--save` 写入全局配置）；
+  - `/effort worker <level|off|default> [--save]`：单独覆盖子代理的思考强度。
+- **会话、模式与输入快捷键**
+  - `/mode [name|name@version] [--save]`：查看可用 Mode 或在空闲会话中热切换 Mode；
+  - `/permission [strict|default|full] [--save]`：调整当前会话工具审批策略（加 `--save` 写入全局配置）；
   - `/new [title]`：新建并切换到新会话；
   - `/resume [sessionId|runId]`：从只读 SQLite 快照快速打开最近会话列表，或恢复暂停的任务；
-  - `/compact`：手动整理较早的对话，保留最近的工作。长任务接近输入上限时会自动整理并继续。若模型未能生成完整摘要，界面会说明原因，也可用 `/compact --summary "需要保留的进度和约束"` 提供摘要；
-  - `/export [path]`：将完整会话导出为 JSONL。
+  - `/compact [summary]`：手动整理较早的对话，保留最近的工作。长任务接近输入上限时会自动整理并继续。若模型未能生成完整摘要，界面会说明原因，也可直接传入摘要或 `--summary "需要保留的进度和约束"`；
+  - `/export [path]`：将完整会话导出为 JSONL；
+  - 输入框支持 `Shift+Enter` 与 `Ctrl+J` 换行，支持滚轮与边缘拖选复制。
 - **实时干预与可观测性**
   - **运行中直接输入并按 `Enter`**（或使用 `/steer <消息>`）：在任务进行中排队或立即注入纠偏指令，无需中止重来；
+  - `/cancel`：在运行过程中可立即执行以取消当前任务；
   - `/respond <request-id> <text <回答>|choice <选项ID>|done|cancel>`：回应或取消 Agent 通过 `ask_operator` 发起的持久化人工请求；
-  - `/btw <问题>`：零污染旁白提问，不调用工具、不写入共享会话历史；
+  - `/btw <问题>`：零污染旁白提问，支持滚轮与 `Space` 分页、按 `c` 或 `Ctrl+Y` 复制回答；
   - `/board`：查看当前 Mode 插件提供的 Web 看板地址；
   - `/usage`：查看上下文占用、Token 消耗、速率与费用估算；
   - `/update`：检查并升级 Saturn。
@@ -80,6 +83,8 @@ Host 会按以下优先级自动发现 `<skill-name>/SKILL.md`（同名时先匹
 
 ```bash
 saturn skill list
+saturn skill show <name>
+saturn skill check [path]
 saturn skill add github:owner/repo/path/to/skill --scope user
 saturn skill remove <name>
 ```
@@ -92,8 +97,10 @@ saturn skill remove <name>
 
 ```bash
 saturn mcp add docs https://example.com/mcp
-saturn mcp auth docs              # 隐藏输入更新 HTTP MCP 凭据
-saturn mcp trust                  # 信任当前工作区的 .mcp.json
+saturn mcp test docs                      # 测试 MCP 连通性与延迟
+saturn mcp tools docs                     # 列出服务暴露的可用工具
+saturn mcp auth docs --env-ref DOCS_TOKEN # 或留空参数以隐藏输入更新 HTTP MCP 凭据
+saturn mcp trust                          # 信任当前工作区的 .mcp.json
 saturn mcp list
 ```
 
