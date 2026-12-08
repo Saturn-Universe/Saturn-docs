@@ -201,18 +201,24 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` 定义了稳定版本化的插件契约（支持闭源或开源独立分发）：
 
-- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`defineSaturnPlugin`、`defineCordisPlugin`、`validatePluginCompatibility`
+- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.3'`、`defineSaturnPlugin`、`defineCordisPlugin<Config, Context>`、`validatePluginCompatibility`（对 `dependencies` / `peerDependencies` 启用 SemVer 预发布兼容匹配，`devDependencies` 不拦截）
 - `SaturnPluginRegistrarV1` 核心接口：
 
 | 成员 | 用途 |
 | --- | --- |
 | `pluginId` / `pluginVersion` / `workspaceRoot` / `logger` | 插件身份、绑定工作区根目录与结构化 Pino 日志器 |
-| `registerTool(definition, handler, options?)` | 注册工具，支持 `scope`（`global` / `role` / `agentSession`），返回注销函数 |
+| `registerTool(definition, handler, options?)` | 注册工具（`source`/`version`/`supportsIdempotencyKey`/`supportsReconcile` 可省略并由宿主填充），支持 `scope`（`global` / `role` / `agentSession`），返回注销函数 |
 | `registerModelProfile(profile)` | 贡献自定义 `ProviderProfile` |
 | `registerContextProvider(provider, options?)` | 在上下文拼装阶段注入提示词或背景段落 |
 | `registerHook(hook, options?)` | 注册 `RuntimeHooks`（如 `evaluateToolPermission` 单调收紧权限） |
 | `defineSandboxJob(spec)` | 绑定镜像内固定可执行程序作为离线确定性沙箱作业 |
 | `registerSandboxConfigProvider(provider)` | 按 `run` / `session` 作用域动态提供沙箱代理、`/readonly/` CA 挂载与环境变量 |
+| `resolveSessionPaths(sessionId)` | 解析归属于当前插件的工作区隔离会话目录（`sessionDir` / `assetsDir` / `pluginDataDir`） |
+| `resolveWorkspaceAssignment(context)` | 获取调用方在团队调度中的角色（`main` / `worker`）与分配的 `workSubpath` |
+| `syncWorkspaceSubpaths(context, subpaths)` | 将宿主机工作区新写入的子路径镜像同步到活跃主沙箱中 |
+| `onWorkerLifecycle(listener)` | 订阅宿主团队调度器发出的 Worker 沙箱生命周期事件（`started` / `completed`） |
+| `registerSecret(value)` / `redactValue(value)` | 注册待脱敏凭据并对结构化日志/导出值进行脱敏 |
+| `reportStatus(status)` | 向宿主上报非敏感插件状态（例如 `boardUrl`），供 `/board` 与侧栏展示 |
 | `queryToolExecutions(query?)` | 在当前 Run 回调中分页查询已结算并脱敏的工具执行记录与产物引用（默认 20 条，最大 50 条） |
 | `registerCompletionGuard(id, guard)` | 在 Run 正常结束前校验是否允许收尾（`allow` / `wait` / `continue`） |
 | `bindCoordinatorWake(runId?)` | 捕获当前 Run 的主控唤醒句柄，外部状态变化时主动唤醒 Coordinator |
@@ -242,7 +248,7 @@ const report = api.defineSandboxJob({
 - `report.start(context)` 启动作业并返回句柄（按相同幂等键重放可找回预留句柄）；
 - `report.read(context, handle, offsets)` 增量读取 stdout/stderr，`report.stop(context, handle)` 取消运行；
 - 进程成功退出后，`await report.publish(context, handle)` 原子发布声明产物至会话的 `plugins/<plugin>/jobs/<handle>/files/` 并返回带 SHA-256 与字节数的清单工件引用（不受沙箱 TTL 清理影响）。
-- 自 v0.1.4-dev.1 起，带声明产物的作业在启动前记录待交付项。Host 在任务完成前核验产物。重启后会尝试从原离线作业目录继续交付。无法确认交付时会报告 `JOB_EXPORT_FAILED`，采用 `on_success` 保留策略时可从原目录找回文件。
+- 带声明产物的作业在启动前会记录待交付项；Host 在任务完成前核验产物，重启后也会尝试从原离线作业目录继续交付。无法确认交付时会报告 `JOB_EXPORT_FAILED`，采用 `on_success` 保留策略时可从原目录找回文件。
 
 ## 5. 完整可运行 Mode Bundle v1 示例（`dep-audit@1`）
 
@@ -459,13 +465,15 @@ test('dep_audit records findings and unlocks completion guard', async () => {
 ## 6. 校验、安装与测试
 
 ```bash
-saturn mode check ./modes/code-audit
-saturn mode install ./modes/code-audit
+saturn mode create code-audit
+saturn mode check ./code-audit
+saturn mode install ./code-audit
 saturn mode list --json
+saturn mode show code-audit --json
 saturn mode check
 ```
 
-从 Git 安装时仓库根目录必须包含 `mode.toml`，支持 `--ref <branch-or-tag>`、`--name <dir-name>` 与 `--force`。在 Saturn 主仓内可运行以下命令验证 Mode / Plugin 集成测试：
+可通过 `saturn mode create <name>` 快速生成包含 `mode.toml`、提示词、插件入口、Skill 与 `package.json` 的骨架目录；安装支持本地目录、`github:owner/repo[/subpath]` 简写及 Git URL（根目录须包含 `mode.toml`，支持 `--ref`、`--name`、`--force` 与 `--json`）；`saturn mode check` 会同时校验 `package.json` 的 SDK/Cordis 版本范围及 `strict_proxy` 等沙箱约束。在 Saturn 主仓内可运行以下命令验证 Mode / Plugin 集成测试：
 
 ```bash
 pnpm exec vitest run tests/single-host-mode.test.ts tests/external-plugins.test.ts packages/context/src/removed-tool-history.test.ts

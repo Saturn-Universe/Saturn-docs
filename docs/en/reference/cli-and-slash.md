@@ -18,9 +18,9 @@ saturn update          # Check for and install CLI updates
 | --- | --- | --- |
 | `saturn provider` | `add` · `list` · `use` · `test [--vision] [--json]` · `rename` · `remove` | Manage AI providers, vision testing, named instances, and default model |
 | `saturn config` | `init` · `show` · `check` | Initialize, inspect, and validate `~/.saturn/config.toml` |
-| `saturn mode` | `list` · `check [path]` · `install <dir\|git-url>` · `remove <name>` | Manage local and Git-installed Mode Bundle v1 packages |
-| `saturn skill` | `list` · `add <path\|git\|github:...>` · `remove <name>` | Manage user and project Agent Skills |
-| `saturn mcp` | `list` · `get` · `add` · `add-json` · `auth` · `remove` · `trust` · `untrust` | Manage MCP servers and workspace `.mcp.json` trust |
+| `saturn mode` | `list` · `show <name\|ref>` · `create <name>` · `check [path]` · `install <dir\|git\|github:...>` · `remove <name>` (`rm`) | Create, inspect, validate, and manage local/Git Mode Bundle v1 packages (`--json` supported across all actions) |
+| `saturn skill` | `list` · `show <name>` · `check [path]` · `add <path\|git\|github:...>` · `remove <name>` | Manage, inspect, and validate user and project Agent Skills |
+| `saturn mcp` | `list` · `get` · `test` · `tools` · `add` · `add-json` · `auth` · `remove` · `trust` · `untrust` | Manage MCP servers, test connectivity, list tools, and control `.mcp.json` trust |
 | `saturn sandbox` | `list` · `clean [--all\|--older-than <hours>]` | Inspect and clean container sandboxes and disk usage |
 | `saturn serve` | `[--bind HOST:PORT] [--tls-cert FILE --tls-key FILE] [--host-identity UID\|SID]` | Publish a remote collaboration gateway for the workspace |
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | Manage remote members, devices, scoped grants, and audit logs |
@@ -33,37 +33,40 @@ Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`
 
 ### Run a task in CI
 
-Set `SATURN_PROVIDER_BASE_URL`, `SATURN_PROVIDER_PROTOCOL`, and `SATURN_PROVIDER_MODEL` in the job environment. Supply `SATURN_PROVIDER_API_KEY` through your CI secret store. If the key already has a variable name such as `TEAM_MODEL_KEY`, set `SATURN_PROVIDER_CREDENTIAL_REF` to `env:TEAM_MODEL_KEY`.
+Set `SATURN_PROVIDER_BASE_URL`, `SATURN_PROVIDER_PROTOCOL`, and `SATURN_PROVIDER_MODEL` in the job environment. Supply `SATURN_PROVIDER_API_KEY` through your CI secret store. If the key already has a variable name such as `TEAM_MODEL_KEY`, set `SATURN_PROVIDER_CREDENTIAL_REF` to `env:TEAM_MODEL_KEY`. Non-interactive runs require an explicit `--permission-mode` (or a configured permission mode):
 
 ```bash
-saturn exec --text "Summarize the changes in this commit" --json
+saturn exec --permission-mode default --text "Summarize the changes in this commit" --json
 ```
 
-`exec` streams progress as the task runs. The workspace Host keeps running after the task finishes. Once the workspace is idle, use `saturn shutdown` to stop it.
+`exec` streams progress as the task runs and exits with code `4` if the completion gate stops the run (`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`). The workspace Host keeps running after the task finishes. Once the workspace is idle, use `saturn shutdown` to stop it.
 
 ## TUI Slash Commands
 
 | Command | Action |
 | --- | --- |
 | `/provider` | Open the interactive provider setup wizard |
-| `/model [profile\|default]` | Switch active model |
-| `/effort [worker] <level\|off\|default>` | Change main or subagent reasoning effort |
-| `/mode [name\|name@version]` | List or switch Modes |
-| `/permission [strict\|default\|full]` | Change tool approval policy |
+| `/model [profile\|default] [--save]` | Switch model for the current session (pass `--save` to persist to `~/.saturn/config.toml`) |
+| `/effort [worker] <level\|off\|default> [--save]` | Change main or subagent reasoning effort (pass `--save` for global defaults) |
+| `/mode [name\|name@version] [--save]` | Inspect or switch session/Host Modes (pass `--save` for global defaults) |
+| `/permission [strict\|default\|full] [--save]` | Change tool approval policy for this session (`--save` for global defaults) |
+| `/sandbox` | Inspect active sandbox backend and isolation status |
 | `/new [title]` | Start a new session |
 | `/resume [sessionId\|runId]` | Pick a recent session or resume a paused run |
+| `/attach [runId]` | Reattach to an active run |
+| `/approve <id>` · `/deny <id>` | Approve or deny a pending tool request in the active run |
 | `/reconcile` | Review unresolved tool actions in the current run |
 | `/team [--preset\|--concurrency\|--max-members\|--file]` | Launch or inspect an agent team |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | Inspect or toggle active Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
 | `/steer <text>` (or type & press `Enter` while active) | Steer an active run live |
 | `/respond <request-id> <text\|choice\|done\|cancel>` | Answer or cancel a durable operator request (`ask_operator`) |
-| `/btw <question>` | Ask a side question without polluting history |
+| `/btw <question>` | Ask a side question (supports wheel/`Space` paging and `c` to copy) |
 | `/board` | Show the active Mode plugin’s web board URL |
 | `/usage` | Inspect context window usage, tokens, rate, and estimated cost |
-| `/compact` | Manually compact conversation context |
+| `/compact [RUN\|--through-turn ID\|--summary TEXT\|summary]` | Manually compact conversation context (natural-language text becomes the summary) |
 | `/export [path]` | Export the full session as JSONL to a new file. An existing path is preserved. |
 | `/config [show\|check\|init]` | Inspect, check, or initialize user config |
-| `/cancel` | Cancel the active run |
+| `/cancel [runId] [reason]` | Cancel the active run (runs immediately while following) |
 | `/update` | Check for and install Saturn updates |
 | `/clear` · `/help` · `/exit` | Clear screen, show help, or exit |

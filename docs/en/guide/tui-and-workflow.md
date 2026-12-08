@@ -10,7 +10,7 @@ Run `saturn` to enter the interactive terminal workbench. The TUI uses increment
 
 ## Returning to a task
 
-In v0.1.4-dev.1, you can leave the interactive UI while the workspace Host continues a submitted task. Open the session again to follow the same task. If the task paused, type `continue`. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
+You can leave the interactive UI while the workspace Host continues a submitted task. Open the session again to follow the same task. When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`; after a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
 Use `/reconcile` in a paused session to inspect the unresolved operation and available evidence. Only confirm an outcome you can verify. After a model connection interruption, `continue` resumes the task. An intentional cancellation ends it. In scripts, `saturn exec` follows its own task and requests cancellation if you interrupt the command or its `--timeout-ms` expires.
 
@@ -20,19 +20,22 @@ Use `/resume` to pick a session. Select **加载更早的会话** at the end of 
 
 - **Model & Reasoning Controls**
   - `/provider`: launch the interactive provider setup wizard inside the TUI;
-  - `/model [profile|default]`: switch the active session model;
-  - `/effort <level|off|default>`: set reasoning effort for the main agent;
-  - `/effort worker <level|off|default>`: override reasoning effort for subagents.
-- **Session & Mode Controls**
-  - `/mode [name|name@version]`: inspect available Modes or switch Modes in an idle session;
+  - `/model [profile|default] [--save]`: switch the active session model (pass `--save` to persist to `~/.saturn/config.toml`);
+  - `/effort <level|off|default> [--save]`: set reasoning effort for the main agent (pass `--save` for global defaults);
+  - `/effort worker <level|off|default> [--save]`: override reasoning effort for subagents.
+- **Session, Mode & Composer Shortcuts**
+  - `/mode [name|name@version] [--save]`: inspect available Modes or switch Modes in an idle session;
+  - `/permission [strict|default|full] [--save]`: adjust approval policy for the current session (`--save` persists globally);
   - `/new [title]`: create and switch to a new session;
   - `/resume [sessionId|runId]`: open recent sessions immediately from a read-only SQLite snapshot, or continue a paused run;
-  - `/compact`: summarize earlier conversation while keeping recent work. Long tasks automatically make room as they approach the input limit. If the model cannot produce a complete summary, the UI shows the reason. Use `/compact --summary "progress and constraints to keep"` to supply your own.
-  - `/export [path]`: export the full session as JSONL.
+  - `/compact [summary]`: summarize earlier conversation while keeping recent work. Long tasks automatically make room as they approach the input limit. If the model cannot produce a complete summary, the UI shows the reason. Pass summary text directly or `--summary "progress and constraints to keep"`;
+  - `/export [path]`: export the full session as JSONL;
+  - The composer supports `Shift+Enter` and `Ctrl+J` for newlines, wheel scrolling, and drag-selection copy.
 - **Live Intervention & Observability**
   - **Type and press `Enter` while a run is active** (or run `/steer <message>`): queue or inject live steering without cancelling the run;
+  - `/cancel`: cancel the active run immediately even while following output;
   - `/respond <request-id> <text <answer>|choice <option-id>|done|cancel>`: answer or cancel durable operator requests created via `ask_operator`;
-  - `/btw <question>`: ask a side question without invoking tools or polluting shared history;
+  - `/btw <question>`: ask a side question without polluting shared history (supports mouse wheel/`Space` paging and `c` or `Ctrl+Y` to copy the answer);
   - `/board`: display the web board URL provided by the active Mode plugin;
   - `/usage`: inspect context usage, tokens, throughput, and estimated cost;
   - `/update`: check for and install Saturn updates.
@@ -78,6 +81,8 @@ The Host auto-discovers `<skill-name>/SKILL.md` in priority order (first match w
 
 ```bash
 saturn skill list
+saturn skill show <name>
+saturn skill check [path]
 saturn skill add github:owner/repo/path/to/skill --scope user
 saturn skill remove <name>
 ```
@@ -90,8 +95,10 @@ Saturn supports global servers (`[mcp_servers.<name>]` in `~/.saturn/config.toml
 
 ```bash
 saturn mcp add docs https://example.com/mcp
-saturn mcp auth docs              # Hidden prompt to update HTTP MCP credentials
-saturn mcp trust                  # Trust .mcp.json in the current workspace
+saturn mcp test docs                      # Test MCP connectivity and latency
+saturn mcp tools docs                     # List tools exposed by the server
+saturn mcp auth docs --env-ref DOCS_TOKEN # Or omit --env-ref for hidden prompt input
+saturn mcp trust                          # Trust .mcp.json in the current workspace
 saturn mcp list
 ```
 

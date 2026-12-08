@@ -17,7 +17,7 @@ saturn
 首次进入 TUI 后，直接输入 `/provider` 打开交互式配置向导：
 
 1. 选择内置服务商（OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、OpenCode Go / Zen）或自定义端点；
-2. 输入 API Key 或绑定环境变量；
+2. 输入 API Key 或绑定环境变量（向导会自动识别标准环境变量 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`OPENROUTER_API_KEY`；本机回环端点如 Ollama/vLLM 可跳过密钥）；
 3. 自动探测模型列表、选择默认模型并执行连通性测试。
 
 也可以在终端提前完成配置：
@@ -37,7 +37,7 @@ Saturn 会读取当前工作区并给出结构化说明。
 
 ### 一键安装 CLI 与沙箱镜像
 
-先启动 Docker，再根据操作系统运行安装脚本（默认拉取 `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest`）：
+按操作系统运行安装脚本（默认拉取 `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest`）。仅宿主机直跑时无需 Docker；若未启动 Docker，脚本会给出提示并跳过镜像拉取。也可传入 `--no-docker` / `-NoDocker` 跳过容器镜像，或通过 `--registry` / `-Registry` 指定 npm 镜像源：
 
 ::: code-group
 

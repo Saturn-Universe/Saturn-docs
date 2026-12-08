@@ -8,6 +8,27 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.3
+
+2026-12-09 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.3)
+
+### Runtime recovery & completion gates
+
+- Read-only tools (including MCP tools marked with `readOnlyHint`) now retry transient failures automatically, stale write locks release once the prior process exit is confirmed, expired approvals return `APPROVAL_EXPIRED` errors so turns can keep progressing, and completion guards back off and retain checkpoints on exhaustion. [#131](https://github.com/Saturn-Universe/Saturn/issues/131) · [PR #135](https://github.com/Saturn-Universe/Saturn/pull/135)
+- Completion gates verify deterministic evidence, settling missing verification and explicit blocks to `COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED` (with `saturn exec` exit code `4`). Clean streaming EOFs and HTTP `408`/`499` retry automatically, emergency compaction keeps large spilled tool outputs retrievable by call ID, and SQLite contention/channel timeouts recover by replaying request identities. [#132](https://github.com/Saturn-Universe/Saturn/issues/132) · [#133](https://github.com/Saturn-Universe/Saturn/issues/133) · [PR #130](https://github.com/Saturn-Universe/Saturn/pull/130)
+- Container sandboxes add slot queuing, 8 MiB head/tail output retention, OOM `/workspace` preservation, and process-group teardown verification; MCP tool hashing ignores `serverInfo.version`, and custom Mode workers default to 100 model attempts with a 15-minute soft wind-down window. [#134](https://github.com/Saturn-Universe/Saturn/issues/134)
+
+### TUI visuals, input & slash commands
+
+- Replaced dark-only terminal colors with adaptive styling, upgraded Markdown headings, code fences (preserving clean selection copy), link URLs, table separators, narrow-screen status summaries, and `Shift+Enter` newline input while prioritizing sandbox/permission badges in the composer header. [#122](https://github.com/Saturn-Universe/Saturn/issues/122) · [PR #136](https://github.com/Saturn-Universe/Saturn/pull/136)
+- Added wheel scrolling and `Space` pagination plus `c`/`Ctrl+Y` copy in `/btw`, immediate `/cancel` execution while following runs, paused/unconfirmed guards for natural-language `"continue"`, and session-local defaults for `/permission`, `/effort`, `/model`, and `/mode` (use `--save` to write `~/.saturn/config.toml`). [#123](https://github.com/Saturn-Universe/Saturn/issues/123)
+
+### Setup, MCP/Skill CLI & Mode developer workflow
+
+- Made Docker optional in installer scripts (`--no-docker` / `-NoDocker`, plus `--registry` / `-Registry`), added automatic detection of standard provider env vars and keyless loopback endpoints, fixed wizard short-terminal clipping and orphan credential cleanup, and added TOML parse line/column diagnostics. [#124](https://github.com/Saturn-Universe/Saturn/issues/124) · [#125](https://github.com/Saturn-Universe/Saturn/issues/125) · [PR #137](https://github.com/Saturn-Universe/Saturn/pull/137)
+- Fixed global `-C`/`--json` argument routing, remote approval context display, and live-container guards for `saturn sandbox clean --all`. [#126](https://github.com/Saturn-Universe/Saturn/issues/126) · [#128](https://github.com/Saturn-Universe/Saturn/issues/128)
+- Added `saturn mcp test` / `saturn mcp tools`, `saturn skill show` / `saturn skill check`, and `saturn mode create` / `saturn mode show` (`--json` across Mode subcommands and `github:` shorthand); added `--env-ref`/`--token-stdin` and shadowing warnings for MCP, atomic `--force` backup/rollback for Skills, offline `package.json` SemVer prerelease checks (`includePrerelease: true`), sandbox Zod/timeout error details, and omitted tool metadata defaults in `api.registerTool`. [#127](https://github.com/Saturn-Universe/Saturn/issues/127) · [#129](https://github.com/Saturn-Universe/Saturn/issues/129)
+
 ## v0.1.4-dev.2
 
 2026-12-07 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.2)
