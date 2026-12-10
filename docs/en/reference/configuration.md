@@ -83,6 +83,7 @@ Each `[providers.<id>]` expands every model entry into a `<id>/<model>` profile 
 | `credential_ref` | `string` | Yes | `env:SATURN_...` (host env var) or key reference created by `saturn provider add` |
 | `models` | `string[]` or `table` | Yes | Non-empty list of model IDs, or inline model tables (`[providers.<id>.models."<model>"]`) |
 | `connect_timeout_ms` | `int > 0` | No | HTTP connect timeout (ms) |
+| `prompt_cache` | `boolean` | No | Explicitly enable or disable cache markers added by Saturn for `anthropic` and `openai-chat` |
 | `default_reasoning_effort` | `string` | No | Default reasoning effort for models under this provider |
 | `revision` | `string` | No | Provider revision tag (default `"1"`; cannot be `"1"` when `codec_version = 2`) |
 | `codec_version` | `1 \| 2` | No | Wire codec version (default `1`) |
@@ -94,6 +95,7 @@ Each `[providers.<id>]` expands every model entry into a `<id>/<model>` profile 
 | --- | --- | --- |
 | `protocol` / `base_url` | `enum` / `URL` | Override protocol or endpoint URL for a single model |
 | `connect_timeout_ms` | `int > 0` | Per-model connect timeout (ms) |
+| `prompt_cache` | `boolean` | Per-model cache marker setting, which takes precedence over the provider setting |
 | `context_window` | `int > 0` | Context window size in tokens |
 | `max_output_tokens` | `int > 0` | Maximum output tokens per turn |
 | `reasoning_model` | `boolean` | Whether this model supports reasoning controls |
@@ -105,6 +107,14 @@ Each `[providers.<id>]` expands every model entry into a `<id>/<model>` profile 
 | `pricing.input_per_million` | `number >= 0` | Input cost per 1M tokens (USD) |
 | `pricing.cached_input_per_million` | `number >= 0` | Cached input cost per 1M tokens (optional) |
 | `pricing.output_per_million` | `number >= 0` | Output cost per 1M tokens (USD; both input and output required when `pricing` is set) |
+
+### Prompt caching {#prompt-caching}
+
+Saturn sorts tools by their request names so plugin registration order does not change the tool definition prefix sent to the model. On Anthropic-compatible routes detected as `anthropic-messages`, Saturn puts `ephemeral` cache breakpoints on the non-empty system prompt and on the most recent user message or tool result. The endpoint can reuse a matching prefix on later requests.
+
+Cache modes discovered by `saturn provider add` apply only to matching endpoints and protocols. An explicit `prompt_cache` setting on the model takes precedence, followed by the provider setting. `false` disables Saturn's cache markers. `true` uses the protocol's explicit marker (`cache_control` at the top level for Anthropic or `prompt_cache_key` for OpenAI Chat Completions).
+
+In the TUI, `/usage` shows the provider-reported cache read tokens and their share of input tokens under `Cache`. Actual hits depend on the model service and whether the request prefix matches.
 
 ---
 

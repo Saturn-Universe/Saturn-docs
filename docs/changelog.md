@@ -8,6 +8,14 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.6
+
+2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
+
+- 组装模型请求时按工具的请求名称稳定排序，避免同一批工具因插件注册顺序变化而打断可复用的请求前缀。[PR #170](https://github.com/Saturn-Universe/Saturn/pull/170)
+- 使用 `anthropic-messages` 缓存模式的 Anthropic 兼容端点可单独缓存非空系统提示词。最近一条用户消息或工具结果也会继续获得缓存点。[提示词缓存配置](./reference/configuration#prompt-caching)
+- Runtime、CLI 和 Plugin SDK 统一到 `0.1.4-dev.6`，Plugin API 版本为 `1`。
+
 ## v0.1.4-dev.5
 
 2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.5)
