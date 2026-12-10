@@ -8,9 +8,17 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.7
+
+2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.7)
+
+- 恢复 OpenAI Responses 的工具顺序和请求前缀，MCP 工具继续按发现顺序追加。工具名称排序只用于 `anthropic-messages` 路由的精简工具集，并在追加 MCP 工具前完成。[提示词缓存配置](./reference/configuration#prompt-caching)
+- Anthropic 兼容端点可分别在非空系统提示词和最近一条用户消息或工具结果设置缓存点。此版本通过 npm 提供 dev.6 中引入的系统提示词缓存能力。
+- Runtime、CLI 和 Plugin SDK 统一到 `0.1.4-dev.7`，Plugin API 版本为 `1`。
+
 ## v0.1.4-dev.6
 
-2026-12-10 · GitHub 预发行。npm 发布验证发现工具顺序回归，`dev` 通道当前提供 `v0.1.4-dev.5`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
+2026-12-10 · GitHub 预发行。npm 发布验证发现工具顺序回归，此版本未发布到 npm。修复见 [v0.1.4-dev.7](#v0-1-4-dev-7)。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
 
 - 组装模型请求时按工具的请求名称稳定排序，避免同一批工具因插件注册顺序变化而打断可复用的请求前缀。[PR #170](https://github.com/Saturn-Universe/Saturn/pull/170)
 - 使用 `anthropic-messages` 缓存模式的 Anthropic 兼容端点可单独缓存非空系统提示词。最近一条用户消息或工具结果也会继续获得缓存点。[提示词缓存配置](./reference/configuration#prompt-caching)

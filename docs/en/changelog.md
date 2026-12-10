@@ -8,9 +8,17 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.7
+
+2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.7)
+
+- Restored the OpenAI Responses tool order and request prefix. MCP tools continue to be appended in discovery order. Only the compact tool set on `anthropic-messages` routes sorts initial tools by request name, before appending discovered MCP tools. [Prompt cache configuration](./reference/configuration#prompt-caching)
+- Anthropic-compatible endpoints can set separate cache breakpoints on a non-empty system prompt and on the most recent user message or tool result. This release brings the system prompt breakpoint introduced in dev.6 to npm.
+- Runtime, CLI, and Plugin SDK versions are aligned at `0.1.4-dev.7`. The Plugin API version is `1`.
+
 ## v0.1.4-dev.6
 
-2026-12-10 · GitHub prerelease. npm release verification found a tool-order regression. The npm `dev` channel currently serves `v0.1.4-dev.5`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
+2026-12-10 · GitHub prerelease. A tool-order regression blocked npm publication. The fix is in [v0.1.4-dev.7](#v0-1-4-dev-7). [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
 
 - Model requests now send tool definitions in a stable order by request name, so plugin registration order does not break reuse of an otherwise identical prefix. [PR #170](https://github.com/Saturn-Universe/Saturn/pull/170)
 - Anthropic-compatible endpoints using `anthropic-messages` caching can cache the non-empty system prompt separately. The most recent user message or tool result still gets its own breakpoint. [Prompt cache configuration](./reference/configuration#prompt-caching)
