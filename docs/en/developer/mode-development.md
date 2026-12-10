@@ -201,7 +201,7 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` defines the versioned plugin contract (`Apache-2.0`, usable for open-source or proprietary plugins):
 
-- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.5'`, `defineSaturnPlugin`, `defineCordisPlugin<Config, Context>`, `validatePluginCompatibility` (package checks pass `{ includePrerelease: true }` for `dependencies`/`peerDependencies` and exempt `devDependencies`)
+- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.6'`, `defineSaturnPlugin`, `defineCordisPlugin<Config, Context>`, `validatePluginCompatibility` (package checks pass `{ includePrerelease: true }` for `dependencies`/`peerDependencies` and exempt `devDependencies`)
 - **`SaturnPluginRegistrarV1` surface**:
 
 | Member | Purpose |

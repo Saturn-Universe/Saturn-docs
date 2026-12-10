@@ -83,6 +83,7 @@
 | `credential_ref` | `string` | 是 | 凭据引用：`env:SATURN_...`（读取宿主机环境变量）或 `saturn provider add` 托管的密钥引用 |
 | `models` | `string[]` 或 `table` | 是 | 模型 ID 非空数组，或内联模型配置表（`[providers.<id>.models."<model>"]`） |
 | `connect_timeout_ms` | `int > 0` | 否 | HTTP 连接超时（毫秒） |
+| `prompt_cache` | `boolean` | 否 | 显式启用或停用 Saturn 为 `anthropic` 和 `openai-chat` 添加的请求缓存标记 |
 | `default_reasoning_effort` | `string` | 否 | 该服务商下所有模型的默认思考强度 |
 | `revision` | `string` | 否 | 配置修订号（默认 `"1"`；使用 `codec_version = 2` 时不可为 `"1"`） |
 | `codec_version` | `1 \| 2` | 否 | 请求编解码器版本（默认 `1`） |
@@ -94,6 +95,7 @@
 | --- | --- | --- |
 | `protocol` / `base_url` | `enum` / `URL` | 为单个模型覆写传输协议或端点地址 |
 | `connect_timeout_ms` | `int > 0` | 单模型连接超时（毫秒） |
+| `prompt_cache` | `boolean` | 单模型缓存标记开关，优先于 Provider 的同名设置 |
 | `context_window` | `int > 0` | 上下文窗口大小（tokens） |
 | `max_output_tokens` | `int > 0` | 单次最大输出 Token 数 |
 | `reasoning_model` | `boolean` | 声明是否为推理模型 |
@@ -105,6 +107,14 @@
 | `pricing.input_per_million` | `number >= 0` | 输入每百万 Token 价格（USD） |
 | `pricing.cached_input_per_million` | `number >= 0` | 命中缓存输入每百万 Token 价格（可选） |
 | `pricing.output_per_million` | `number >= 0` | 输出每百万 Token 价格（USD；提供 `pricing` 时须同时提供 input/output） |
+
+### 模型请求的提示词缓存 {#prompt-caching}
+
+Saturn 按工具的请求名称排序，避免插件注册顺序改变模型请求的工具定义前缀。对于发现为 `anthropic-messages` 的 Anthropic 兼容路由，Saturn 在非空系统提示词和最近一条用户消息或工具结果上分别添加 `ephemeral` 缓存点。端点可在后续请求中复用相同的前缀。
+
+通过 `saturn provider add` 发现的缓存模式只应用于匹配的端点和协议。配置了 `prompt_cache` 时，单模型设置优先，其次是 Provider 设置。`false` 会停用 Saturn 发送的缓存标记，`true` 会使用相应协议的显式标记（Anthropic 请求顶层的 `cache_control`，或 OpenAI Chat Completions 的 `prompt_cache_key`）。
+
+在 TUI 执行 `/usage`，可通过 `Cache` 查看服务商回报的缓存读取 token 数及其占输入 token 的比例。实际命中取决于模型服务和请求前缀是否相同。
 
 ---
 
