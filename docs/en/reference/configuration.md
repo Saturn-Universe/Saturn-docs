@@ -110,7 +110,7 @@ Each `[providers.<id>]` expands every model entry into a `<id>/<model>` profile 
 
 ### Prompt caching {#prompt-caching}
 
-Saturn sorts tools by their request names so plugin registration order does not change the tool definition prefix sent to the model. On Anthropic-compatible routes detected as `anthropic-messages`, Saturn puts `ephemeral` cache breakpoints on the non-empty system prompt and on the most recent user message or tool result. The endpoint can reuse a matching prefix on later requests.
+On Anthropic-compatible routes detected as `anthropic-messages`, Saturn puts `ephemeral` cache breakpoints on the non-empty system prompt and on the most recent user message or tool result. The endpoint can reuse a matching prefix on later requests. With the compact tool set, Saturn sorts initial tool definitions by request name and appends newly discovered MCP tools in discovery order.
 
 Cache modes discovered by `saturn provider add` apply only to matching endpoints and protocols. An explicit `prompt_cache` setting on the model takes precedence, followed by the provider setting. `false` disables Saturn's cache markers. `true` uses the protocol's explicit marker (`cache_control` at the top level for Anthropic or `prompt_cache_key` for OpenAI Chat Completions).
 

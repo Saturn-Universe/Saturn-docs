@@ -110,7 +110,7 @@
 
 ### 模型请求的提示词缓存 {#prompt-caching}
 
-Saturn 按工具的请求名称排序，避免插件注册顺序改变模型请求的工具定义前缀。对于发现为 `anthropic-messages` 的 Anthropic 兼容路由，Saturn 在非空系统提示词和最近一条用户消息或工具结果上分别添加 `ephemeral` 缓存点。端点可在后续请求中复用相同的前缀。
+对于发现为 `anthropic-messages` 的 Anthropic 兼容路由，Saturn 在非空系统提示词和最近一条用户消息或工具结果上分别添加 `ephemeral` 缓存点。端点可在后续请求中复用相同的前缀。使用精简工具集时，Saturn 按工具在请求中的名称排列初始工具定义，再按发现顺序将新发现的 MCP 工具追加到末尾。
 
 通过 `saturn provider add` 发现的缓存模式只应用于匹配的端点和协议。配置了 `prompt_cache` 时，单模型设置优先，其次是 Provider 设置。`false` 会停用 Saturn 发送的缓存标记，`true` 会使用相应协议的显式标记（Anthropic 请求顶层的 `cache_control`，或 OpenAI Chat Completions 的 `prompt_cache_key`）。
 
