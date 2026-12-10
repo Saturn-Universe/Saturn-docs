@@ -8,6 +8,13 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.5
+
+2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.5)
+
+- Fixed Kitty arrow-key navigation in the slash command palette. Pressing an arrow moves the highlight without inserting `/9A` or `/9B`. Holding the key repeats navigation, and releasing it leaves the highlight in place. [PR #167](https://github.com/Saturn-Universe/Saturn/pull/167)
+- Preserved legacy terminal keys such as rxvt's Shift+arrow and bracketed paste. Restored code point validation for xterm extended keys and preserved Kitty text-only input and text containing multiple code points. [PR #167](https://github.com/Saturn-Universe/Saturn/pull/167)
+
 ## v0.1.4-dev.4
 
 2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.4)

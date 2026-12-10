@@ -8,6 +8,13 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.5
+
+2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.5)
+
+- 修复 Kitty 中用方向键浏览斜杠命令时，输入框出现 `/9A` 或 `/9B` 的问题。方向键只移动高亮，长按可继续移动，松开时不额外触发。[PR #167](https://github.com/Saturn-Universe/Saturn/pull/167)
+- 保留 rxvt 等终端的旧式按键与括号粘贴行为，恢复 xterm 扩展按键的码点范围校验，并完整读取 Kitty 的纯文本和多码点文本事件。[PR #167](https://github.com/Saturn-Universe/Saturn/pull/167)
+
 ## v0.1.4-dev.4
 
 2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.4)
