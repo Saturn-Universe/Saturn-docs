@@ -25,11 +25,24 @@ saturn update          # 检查并安装最新版本
 | `saturn serve` | `[--bind HOST:PORT] [--tls-cert FILE --tls-key FILE] [--host-identity UID\|SID]` | 发布当前工作区的远程协作网关 |
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | 管理远程成员角色、设备、作用域白名单与审计 |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "内容"` | 从命令行向远程运行发送定向纠偏 |
-| `saturn session` | `list` · `new [--title ...]` | 查看或新建对话 |
+| `saturn session` | `list` · `new [--title ...]` | 查看或新建对话。Host 停机时，`list` 从 SQLite 已提交快照读取最近 50 个会话 |
+| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | 提交任务。三种输入方式任选一种 |
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | 自动化观察与管理任务运行 |
+| `saturn compact RUN` | `[--through-turn ID]` · `[--summary TEXT]` | 整理指定 Run 的会话历史 |
 | `saturn backup / restore` | `<WORKSPACE> <BACKUP_FILE>` | 打包或恢复工作区 SQLite 与工件 |
 
 更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。
+
+### 从脚本提交任务
+
+`exec` 启动或复用工作区 Host 并跟踪 Run 到结束。`submit` 返回 Run ID 后退出，Host 尚未启动时可加 `--start-host`。任务可以用 `--text TEXT` 内联传入，也可以用 `--text-file FILE` 读取 UTF-8 文件，或用 `--stdin` 接收 UTF-8 管道或重定向。三种方式任选一种。
+
+```bash
+saturn exec --config ./automation.toml --permission-mode strict --text-file ./task.md --json
+saturn submit --start-host --non-interactive --config ./automation.toml --permission-mode strict --stdin --json < ./task.md
+```
+
+`--config FILE` 可以放在 `exec` 或 `submit` 前后。配置文件和任务文件的相对路径均以命令运行目录为准。若工作区 Host 使用不同的配置路径，命令会在提交前返回 `HOST_CONFIG_MISMATCH`。可使用该 Host 的配置文件，或等工作区空闲后运行 `saturn shutdown` 再用指定配置启动。
 
 ### 在 CI 中运行任务
 
@@ -63,8 +76,8 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/respond <request-id> <text\|choice\|done\|cancel>` | 回应或取消当前运行的人工请求（`ask_operator`） |
 | `/btw <问题>` | 零污染旁白提问（支持滚轮/空格翻页，按 `c` 复制回答） |
 | `/board` | 显示当前 Mode 插件提供的 Web 看板地址 |
-| `/usage` | 查看上下文占用、Token、速率与花费 |
-| `/compact [RUN\|--through-turn ID\|--summary TEXT\|摘要]` | 手动压缩上下文（自然语言参数自动作为保留摘要） |
+| `/usage` | 查看上次完成请求的 CTX、有效输入上限、上次输入估算、自动压缩触发线、最近一次压缩及费用 |
+| `/compact [RUN] [--through-turn ID] [--summary TEXT]` | 手动整理较早的对话。省略摘要时由模型生成。没有可压缩历史时显示提示 |
 | `/export [path]` | 导出完整会话为 JSONL。目标已存在时保留原文件并提示换名 |
 | `/config [show\|check\|init]` | 查看、校验或初始化用户配置 |
 | `/cancel [runId] [reason]` | 取消当前运行（运行中可立即执行） |

@@ -1,6 +1,6 @@
 # `config.toml` 全量配置参考
 
-执行 `/provider`、`saturn provider add` 或 `saturn config init` 后，用户级配置保存在 `~/.saturn/config.toml`（若设置了环境变量 `SATURN_HOME`，则位于 `$SATURN_HOME/config.toml`）。命令行也可通过 `--config <path>` 指定独立配置文件。随时运行 `saturn config check` 校验语法、Schema 与不变量。
+执行 `/provider`、`saturn provider add` 或 `saturn config init` 后，用户级配置保存在 `~/.saturn/config.toml`（若设置了环境变量 `SATURN_HOME`，则位于 `$SATURN_HOME/config.toml`）。启动本地工作台、`exec`、`submit` 或 Host 时也可通过 `--config <path>` 指定独立配置文件。随时运行 `saturn config check` 校验语法、Schema 与不变量。
 
 自 v0.1.4-dev.1 起，工作区配置优先决定同名 Provider、同名 profile 和工作区默认模型，其余 Provider 由用户配置补充。指定 `--config <文件>` 时，以该文件中的 Provider 列表为准。若有任务正在运行而暂缓重载，配置已保存，任务结束后可再次加载。
 
@@ -249,7 +249,7 @@
 - **`[modes."<ref>".compaction]`**：
   - `enabled`（布尔）、`threshold_ratio`（`(0, 1]`）、`max_headroom_tokens`（`>= 0`）、`headroom_ratio`（`[0, 1]`）、`min_recent_steps`（`>= 0`）、`tail_window_ratio`（`[0, 1]`）、`preflight_window_ratio`（`(0, 1]`）、`max_halvings`（`>= 0`）、`min_prefix_chars`（`>= 0`）、`summary_timeout_ms`（`> 0`）。
 
-长任务同时受模型总窗口和单次请求可用输入额度约束。假设总窗口为 `W`、扣除输出预留和安全余量后的输入额度为 `I`，自动整理的阈值为 `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`。这三个配置项默认分别为 `0.78`、`65536`、`0.22`。例如总窗口 1,000,000、预留输出 384,000、安全余量 64 时，可用输入为 615,936，达到 550,400 后会先裁剪较早的工具结果，仍需空间时再提交摘要。
+长任务同时受模型总窗口和单次请求可用输入额度约束。假设总窗口为 `W`、扣除输出预留和安全余量后的输入额度为 `I`，自动整理的阈值为 `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`。这三个配置项默认分别为 `0.78`、`65536`、`0.22`。共享窗口的输出预留最多为 131,072 tokens。例如模型总窗口为 1,000,000、声明最大输出为 384,000、安全余量为 64 时，实际预留输出为 131,072，可用输入为 868,864，按默认设置计算的自动压缩触发线为 780,000。达到触发线时会先尝试裁剪较早的工具结果，仍需空间时再整理历史。通过 `/usage` 可查看最近 Run 生效的触发线。
 
 ---
 

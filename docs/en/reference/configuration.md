@@ -1,6 +1,6 @@
 # Configuration Reference (`config.toml`)
 
-Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). You can also pass a standalone file via `--config <path>`. Validate syntax, schemas, and invariants at any time with `saturn config check`.
+Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). Pass a standalone file with `--config <path>` when launching the local workbench, `exec`, `submit`, or the Host. Validate syntax, schemas, and invariants at any time with `saturn config check`.
 
 Starting with v0.1.4-dev.1, a workspace configuration takes precedence for a matching Provider ID or profile name and for the default profile. Other Providers in the user configuration remain available. `--config` selects an independent catalog. If reloading is deferred while another task is active, the saved settings can be loaded after that task ends.
 
@@ -245,7 +245,7 @@ Web tools execute on the **Host** (container sandboxes retain their own isolated
 - **`[modes."<ref>".retry]`**: `model_max_attempts_per_call` (default `3`), `tool_max_attempts_per_call` (default `1`), `base_delay_ms` (default `2000`), `max_delay_ms` (default `5000`), `transport_base_delay_ms` (default `2000`), `transport_max_delay_ms` (default `30000`).
 - **`[modes."<ref>".compaction]`**: `enabled`, `threshold_ratio` (`(0, 1]`), `max_headroom_tokens`, `headroom_ratio` (`[0, 1]`), `min_recent_steps`, `tail_window_ratio` (`[0, 1]`), `preflight_window_ratio` (`(0, 1]`), `max_halvings`, `min_prefix_chars`, `summary_timeout_ms`.
 
-Long tasks account for both the total model window `W` and the input budget `I` after reserving output tokens and a safety margin. The trigger is `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`. The three settings default to `0.78`, `65536`, and `0.22`, respectively. A 1,000,000-token window with 384,000 tokens reserved for output and a 64-token safety margin leaves 615,936 tokens for input. At 550,400 tokens Saturn prunes older tool results and commits a summary if it still needs room.
+Long tasks account for both the total model window `W` and the input budget `I` after reserving output tokens and a safety margin. The trigger is `min(floor(W × threshold_ratio), I − min(max_headroom_tokens, floor(I × headroom_ratio)))`. The three settings default to `0.78`, `65536`, and `0.22`, respectively. The shared-window output reservation is capped at 131,072 tokens. A model with a 1,000,000-token window and an advertised maximum output of 384,000 therefore reserves 131,072 for output. With a 64-token safety margin, it has an input limit of 868,864 tokens and a default trigger of 780,000. At the trigger, Saturn first tries to prune older tool results and then compacts history if it still needs room. Use `/usage` to see the effective trigger for the latest Run.
 
 ---
 

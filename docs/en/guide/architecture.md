@@ -22,7 +22,7 @@ Saturn enforces strict **Clean Architecture / Dependency Inversion** boundaries:
 ## 2. CLI, TUI & Remote Gateway Architecture
 
 `apps/cli` powers both the local interactive TUI and remote collaboration clients, with key separation for cold-start performance and privilege isolation:
-- **Read-only cold resume**: `/resume` reads `.saturn/runtime.sqlite` directly in read-only mode so the session picker appears immediately before Host cold boot finishes;
+- **Session snapshots**. The TUI can use a read-only snapshot to show recent sessions in `/resume`. With the Host stopped, `saturn session list` reads a committed SQLite snapshot from the workspace data directory.
 - **Occupied session reattach**: Connecting to a session with an active run automatically reattaches the terminal stream instead of failing with a busy error;
 - **Two-account OS isolation**: In production, `saturn serve` (Gateway account) and `saturn host` (Host account) run under separate low-privilege OS accounts over a UID/GID or Windows SID-verified pipe, keeping model credentials strictly on the Host.
 

@@ -201,7 +201,7 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` defines the versioned plugin contract (`Apache-2.0`, usable for open-source or proprietary plugins):
 
-- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.3'`, `defineSaturnPlugin`, `defineCordisPlugin<Config, Context>`, `validatePluginCompatibility` (package checks pass `{ includePrerelease: true }` for `dependencies`/`peerDependencies` and exempt `devDependencies`)
+- **Helpers**: `SATURN_PLUGIN_API_VERSION = 1`, `SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.4'`, `defineSaturnPlugin`, `defineCordisPlugin<Config, Context>`, `validatePluginCompatibility` (package checks pass `{ includePrerelease: true }` for `dependencies`/`peerDependencies` and exempt `devDependencies`)
 - **`SaturnPluginRegistrarV1` surface**:
 
 | Member | Purpose |
@@ -224,6 +224,12 @@ default_preset = "audit-review"
 | `bindCoordinatorWake(runId?)` | Captures a wake handle from a Run callback to wake the Coordinator when external state changes |
 | `createBoardActionGrant(runId)` | Mints a short-lived Run-scoped grant for authenticated `board.action` requests |
 | `onDispose(cleanup)` | Registers async cleanup invoked on plugin deactivation or Host shutdown |
+
+### Append Dynamic Background
+
+Import `BackgroundSection` from `@saturn-universe/plugin-sdk` to define the `background` sections a Context Provider returns. Omit `placement` to put stable material in the prefix. Set `placement: 'suffix'` for small, frequent changes. Regular model requests using tool set `11` or `mcp-compact-v2-*` append these sections after the conversation input, including when a continuation has a frozen prefix.
+
+Keep each section `id` stable within the Run. Saturn skips a section when its text matches the version last delivered for that ID in the current history epoch. Earlier delivered versions replay with the conversation, so use short updates. Other tool sets and side-context requests follow the existing prefix or frozen-context rules.
 
 ### Tool Permissions, Operator Requests & Completion Guards
 

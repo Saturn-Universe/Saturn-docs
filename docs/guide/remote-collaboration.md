@@ -85,7 +85,7 @@ saturn access audit --limit 100 --member Bo
 ## 备份与恢复
 
 1. 停止网关、Host 及正在操作同一凭据库的 `saturn access` 进程。记下网关凭据目录和工作区的规范绝对路径。
-2. 在受限目录中复制网关凭据库 `$SATURN_ACCESS_DIR/<workspace-path-sha256>.sqlite` 以及工作区的 `.saturn/runtime.sqlite` 和 `.saturn/artifacts/`。凭据目录默认为网关账户的 `~/.saturn/access`。文件名使用工作区规范绝对路径的 SHA-256（Windows 先将路径转为小写）。若停机后仍留有 SQLite 的 WAL 或回滚日志，使用 SQLite 的备份命令生成一致快照，或把数据库及其相关日志一起复制。归档发行包也提供 `saturn backup WORKSPACE BACKUP_FILE`，可打包 Host SQLite 及其引用的工件。
+2. 在受限目录中复制网关凭据库 `$SATURN_ACCESS_DIR/<workspace-path-sha256>.sqlite` 以及 [工作区数据目录](/guide/tui-and-workflow#sqlite-存储与备份恢复) 内的 `runtime.sqlite` 和 `artifacts/`。凭据目录默认为网关账户的 `~/.saturn/access`。文件名使用工作区规范绝对路径的 SHA-256（Windows 先将路径转为小写）。若停机后仍留有 SQLite 的 WAL 或回滚日志，使用 SQLite 的备份命令生成一致快照，或把数据库及其相关日志一起复制。归档发行包也提供 `saturn backup WORKSPACE BACKUP_FILE`，可打包 Host SQLite 及其引用的工件。
 3. 保持两端停机，先将待替换的数据库和相关日志移到受限的回滚目录，再把同一备份批次的文件恢复到原路径。对 Host 归档使用 `saturn restore WORKSPACE BACKUP_FILE`，并保留其配套清单、完成标记和工件包。检查凭据目录权限，依次启动 Host 和网关。
 4. 使用一个有效设备及一个在备份前已撤销的设备分别请求 `GET /v1/info`，确认前者可访问、后者返回 401。再打开一个旧本机会话并运行 `saturn access audit` 核对。备份只保留快照时的设备状态；若快照之后有撤销操作，网关重新对外提供服务前需重新撤销这些设备。
 

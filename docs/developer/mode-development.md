@@ -201,7 +201,7 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` 定义了稳定版本化的插件契约（支持闭源或开源独立分发）：
 
-- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.3'`、`defineSaturnPlugin`、`defineCordisPlugin<Config, Context>`、`validatePluginCompatibility`（对 `dependencies` / `peerDependencies` 启用 SemVer 预发布兼容匹配，`devDependencies` 不拦截）
+- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.4'`、`defineSaturnPlugin`、`defineCordisPlugin<Config, Context>`、`validatePluginCompatibility`（对 `dependencies` / `peerDependencies` 启用 SemVer 预发布兼容匹配，`devDependencies` 不拦截）
 - `SaturnPluginRegistrarV1` 核心接口：
 
 | 成员 | 用途 |
@@ -224,6 +224,12 @@ default_preset = "audit-review"
 | `bindCoordinatorWake(runId?)` | 捕获当前 Run 的主控唤醒句柄，外部状态变化时主动唤醒 Coordinator |
 | `createBoardActionGrant(runId)` | 为支持远端写入的 Mode 签发 Run 级短期看板操作授权（`board.action`） |
 | `onDispose(cleanup)` | 注册插件停用或 Host 关闭时的异步清理函数 |
+
+### 在上下文中追加动态背景
+
+从 `@saturn-universe/plugin-sdk` 导入 `BackgroundSection` 来构建 Context Provider 返回的 `background` 段落。稳定资料可省略 `placement`，默认放在前缀。短小、频繁变化的背景可设置 `placement: 'suffix'`。在常规模型请求中，工具集 `11` 或 `mcp-compact-v2-*` 支持把后缀段落追加到当前对话输入之后，包括续接已冻结的前缀时。
+
+同一个 Run 内保持段落 `id` 稳定。段落文本和该 ID 在当前历史批次上次发送的内容一致时，Saturn 会跳过重复投递。已送达的旧版本会随历史重放，因此适合传入简短的增量。其他工具集和侧请求按原有前缀或冻结上下文规则处理。
 
 ### 工具权限、人工请求与完成守卫
 

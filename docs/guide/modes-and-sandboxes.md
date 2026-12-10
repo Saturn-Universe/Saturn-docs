@@ -55,6 +55,10 @@ saturn mode remove knowledge-wiki
 | **单 GPU 透传** | 设置 `sandbox.resources.gpu_device = 0`（Docker 后端），仅主容器获得该 NVIDIA GPU，启动前自动通过离线一次性容器校验 `nvidia-smi` |
 | **离线确定性作业** | 插件可通过 `api.defineSandboxJob(...)` 在无网沙箱内运行固定二进制，并在退出后原子发布带 SHA-256 清单的持久化产物（不受沙箱 TTL 清理影响） |
 
+### 沙箱工作副本
+
+新容器沙箱通常把工作副本放在 `<workspace>/.saturn/sandboxes/work-<hash>/work`。SQLite、工件和沙箱元数据由 [工作区数据目录](/guide/tui-and-workflow#sqlite-存储与备份恢复) 管理。已有沙箱按原记录恢复工作副本。项目只读或容器引擎拒绝挂载项目路径时，Saturn 会改用原数据目录下的沙箱工作目录，并继续使用容器执行。
+
 ### 沙箱生命周期清理
 
 ```bash

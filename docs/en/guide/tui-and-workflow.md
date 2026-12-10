@@ -16,6 +16,8 @@ Use `/reconcile` in a paused session to inspect the unresolved operation and ava
 
 Use `/resume` to pick a session. Select **加载更早的会话** at the end of the list to see older sessions. A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
 
+When you save a model in `/provider` while the Host is busy, the wizard asks you to wait until the workspace is idle before reloading. If reloading fails, the wizard shows the error and lets you retry. The session switches models once the new profile is ready.
+
 ## High-Frequency Slash Commands
 
 - **Model & Reasoning Controls**
@@ -28,7 +30,7 @@ Use `/resume` to pick a session. Select **加载更早的会话** at the end of 
   - `/permission [strict|default|full] [--save]`: adjust approval policy for the current session (`--save` persists globally);
   - `/new [title]`: create and switch to a new session;
   - `/resume [sessionId|runId]`: open recent sessions immediately from a read-only SQLite snapshot, or continue a paused run;
-  - `/compact [summary]`: summarize earlier conversation while keeping recent work. Long tasks automatically make room as they approach the input limit. If the model cannot produce a complete summary, the UI shows the reason. Pass summary text directly or `--summary "progress and constraints to keep"`;
+  - Run `/compact` to summarize earlier conversation and keep recent work. Use `--summary "progress and constraints to keep"` to supply your own summary.
   - `/export [path]`: export the full session as JSONL;
   - The composer supports `Shift+Enter` and `Ctrl+J` for newlines, wheel scrolling, and drag-selection copy.
 - **Live Intervention & Observability**
@@ -36,9 +38,17 @@ Use `/resume` to pick a session. Select **加载更早的会话** at the end of 
   - `/cancel`: cancel the active run immediately even while following output;
   - `/respond <request-id> <text <answer>|choice <option-id>|done|cancel>`: answer or cancel durable operator requests created via `ask_operator`;
   - `/btw <question>`: ask a side question without polluting shared history (supports mouse wheel/`Space` paging and `c` or `Ctrl+Y` to copy the answer);
-  - `/board`: display the web board URL provided by the active Mode plugin;
-  - `/usage`: inspect context usage, tokens, throughput, and estimated cost;
+  - Run `/board` to see the main session’s web board URL. The sidebar and footer link to that board while you view a subagent.
+  - Run `/usage` to see context usage, compaction history, tokens, throughput, and estimated cost.
   - `/update`: check for and install Saturn updates.
+
+## Context Usage and Compaction
+
+The TUI uses the full model context window as the denominator for `CTX`. The `/usage` card shows the last completed request’s input and output usage, the effective input limit, and the last input estimate. Automatic compaction uses the estimated input for the next request. Output reservations and headroom affect the trigger. The card shows the effective trigger or whether automatic compaction is disabled, plus the last successful compaction’s time, method, and replacement count.
+
+At the trigger, Saturn first tries to prune older tool results and then summarizes history if it still needs space. The summary must cover a contiguous prefix of the history it replaces. If coverage is incomplete, Saturn can keep request excerpts and assistant replies from completed turns and compact only the portion it can safely shorten. Work in progress stays in the session.
+
+Run `/compact` to summarize older history in the current Run. When no history can safely be compacted, the TUI shows a message and leaves the recent conversation available. Use `/usage` to check the last compaction. See [the configuration reference](/en/reference/configuration) for the trigger formula.
 
 ## Multimodal Input, Operator Requests & Reattach
 
@@ -104,7 +114,11 @@ saturn mcp list
 
 ## SQLite Storage & Backups
 
-Session events are compressed and content-address deduplicated (CAS) in `.saturn/runtime.sqlite` with crash recovery. To archive or migrate a workspace:
+Session events are compressed in `runtime.sqlite` and artifacts are stored in `artifacts/` in the workspace data directory. New workspaces use `$SATURN_HOME/workspaces/<workspace-path-sha256>/` by default. The default `SATURN_HOME` is `~/.saturn`. Projects with an existing `<workspace>/.saturn/runtime.sqlite` keep using that directory.
+
+With the Host stopped, run `saturn session list` in the project or use `saturn -C <workspace> session list`. The CLI reads the latest 50 sessions from a committed SQLite snapshot. It reports errors if the database is locked or corrupt, or if the snapshot is unavailable.
+
+The standalone release archive provides backup and restore commands for migrating or archiving a workspace.
 
 ```bash
 saturn backup <WORKSPACE> <BACKUP_FILE>
