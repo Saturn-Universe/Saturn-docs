@@ -10,7 +10,7 @@ next: false
 
 ## v0.1.4-dev.6
 
-2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
+2026-12-10 · GitHub prerelease. npm release verification found a tool-order regression. The npm `dev` channel currently serves `v0.1.4-dev.5`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.6)
 
 - Model requests now send tool definitions in a stable order by request name, so plugin registration order does not break reuse of an otherwise identical prefix. [PR #170](https://github.com/Saturn-Universe/Saturn/pull/170)
 - Anthropic-compatible endpoints using `anthropic-messages` caching can cache the non-empty system prompt separately. The most recent user message or tool result still gets its own breakpoint. [Prompt cache configuration](./reference/configuration#prompt-caching)
