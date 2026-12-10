@@ -1,5 +1,5 @@
 ---
-description: Saturn 正式版本的变更、升级方式和历史下载。
+description: Saturn 的版本变更、升级方式和历史下载。
 prev: false
 next: false
 ---
@@ -7,6 +7,27 @@ next: false
 # 更新日志
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
+
+## v0.1.4-dev.4
+
+2026-12-10 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.4)
+
+### 长会话、压缩与模型上下文
+
+- 按历史轮次检查摘要是否覆盖待替换内容。覆盖不全时，可直接保留已完成轮次的请求摘录和助手答复，只替换能安全缩短的前缀。自动、后台和手动压缩都保留 Run 所属 Worker 的归属关系。[#152](https://github.com/Saturn-Universe/Saturn/issues/152) · [#163](https://github.com/Saturn-Universe/Saturn/issues/163)
+- TUI 的 `CTX` 以模型完整窗口为分母。共享窗口的输出预留最多为 131,072 tokens，1,000,000 窗口、声明最大输出 384,000 的模型可用输入为 868,864 tokens（含 64 token 安全余量）。`/usage` 单列输入上限、输入估算、实际触发线和最近一次压缩。`/compact` 没有可压缩历史时给出明确提示。[#153](https://github.com/Saturn-Universe/Saturn/issues/153) · [#161](https://github.com/Saturn-Universe/Saturn/issues/161) · [#162](https://github.com/Saturn-Universe/Saturn/issues/162)
+- Context Provider 可将短小的动态背景以 `placement: 'suffix'` 追加到支持的请求。相同段落文本按 ID 去重，已发送版本随历史重放，避免动态背景更新反复打断可复用的前缀。[#140](https://github.com/Saturn-Universe/Saturn/issues/140) · [PR #141](https://github.com/Saturn-Universe/Saturn/pull/141)
+
+### CLI、Host 与项目数据
+
+- 同一工作区并发冷启动时，后到的 CLI 等待并复用现有 Host。Host 停机后，`saturn session list` 从已提交的 SQLite 快照读取最近 50 个会话，与在线列表保持一致。锁定、损坏或不可读时给出错误信息。[#149](https://github.com/Saturn-Universe/Saturn/issues/149) · [#150](https://github.com/Saturn-Universe/Saturn/issues/150)
+- `exec` 和 `submit` 支持 `--text-file`、`--stdin` 与显式的 `--config`。文件和标准输入使用 UTF-8，复用 Host 前会校验指定的配置路径。[#159](https://github.com/Saturn-Universe/Saturn/issues/159) · [#160](https://github.com/Saturn-Universe/Saturn/issues/160)
+- 新容器沙箱优先将工作副本放在项目的 `.saturn/sandboxes/`。项目只读或容器引擎拒绝挂载时使用原数据目录内的工作目录。已有沙箱按记录恢复，支持 Windows CRLF 格式的 `.gitignore`。[#151](https://github.com/Saturn-Universe/Saturn/issues/151)
+
+### TUI 与开发验证
+
+- Provider 向导区分等待空闲和重载失败，在新模型就绪后切换会话。主会话看板可从侧栏、底栏或 `/board` 打开。改善终端链接折行、空闲重绘和慢终端下的退出行为。[#142](https://github.com/Saturn-Universe/Saturn/issues/142) · [#143](https://github.com/Saturn-Universe/Saturn/issues/143) · [#144](https://github.com/Saturn-Universe/Saturn/issues/144) · [#145](https://github.com/Saturn-Universe/Saturn/issues/145) · [PR #146](https://github.com/Saturn-Universe/Saturn/pull/146)
+- 生成文件检查和实际调用 TypeScript 编译器的协议测试采用独立超时，减少 Windows 默认 `pnpm verify` 的超时误报。[#164](https://github.com/Saturn-Universe/Saturn/issues/164)
 
 ## v0.1.4-dev.3
 

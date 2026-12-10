@@ -22,7 +22,7 @@ Saturn 遵循严格的 **Clean Architecture / 依赖倒置边界**：
 ## 2. Saturn CLI 与远程网关交互架构
 
 `apps/cli` 同时承担本地 TUI 工作台与远程协作客户端职责，并在冷启动与多账户安全上做了关键拆分：
-- **只读快照冷恢复**：打开 `/resume` 时，`apps/cli` 直接以只读方式读取 `.saturn/runtime.sqlite` 快照，在 Host 冷启动完成前即可毫秒级呈现最近会话；
+- **会话快照**。TUI 的 `/resume` 可以用只读快照快速呈现最近会话。Host 停机时，`saturn session list` 可在读取工作区数据目录中已提交的 SQLite 快照后直接返回。
 - **占用会话自动重连**：若目标会话已有正在执行的 Run，新接入的终端会自动附着并续接实时流，而非报错退出；
 - **双低权限 OS 账户隔离**：生产部署下，`saturn serve`（Gateway 账户）与 `saturn host`（Host 账户）完全分离，仅通过校验 UID/GID 或 Windows SID 的专用管道通信，模型凭据永远留在 Host 侧。
 

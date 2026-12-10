@@ -8,6 +8,27 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.4
+
+2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.4)
+
+### Long sessions, compaction, and model context
+
+- Saturn checks summary coverage by turn. When coverage is incomplete, it can keep request excerpts and assistant replies from completed turns and compact the prefix it can safely shorten. Automatic, background, and manual compaction preserve the owning Run of a run-scoped Worker. [#152](https://github.com/Saturn-Universe/Saturn/issues/152) · [#163](https://github.com/Saturn-Universe/Saturn/issues/163)
+- The TUI uses the full model window for `CTX`. Shared-window output reservation is capped at 131,072 tokens. A model with a 1,000,000-token window, an advertised 384,000-token output maximum, and a 64-token safety margin can use 868,864 tokens for input. `/usage` shows the input limit, input estimate, effective trigger, and latest compaction. `/compact` reports when there is no eligible history. [#153](https://github.com/Saturn-Universe/Saturn/issues/153) · [#161](https://github.com/Saturn-Universe/Saturn/issues/161) · [#162](https://github.com/Saturn-Universe/Saturn/issues/162)
+- Context Providers can append short background updates with `placement: 'suffix'` on supported requests. Saturn skips repeated text for the same section ID and replays previously delivered versions with history, so these updates can preserve a reusable prefix. [#140](https://github.com/Saturn-Universe/Saturn/issues/140) · [PR #141](https://github.com/Saturn-Universe/Saturn/pull/141)
+
+### CLI, Host, and workspace data
+
+- When several clients start the same workspace at once, later clients wait for and reuse its Host. With the Host stopped, `saturn session list` reads the same recent 50 sessions from a committed SQLite snapshot. It reports errors for locked, corrupt, or unreadable data. [#149](https://github.com/Saturn-Universe/Saturn/issues/149) · [#150](https://github.com/Saturn-Universe/Saturn/issues/150)
+- `exec` and `submit` accept UTF-8 task files or piped input with `--text-file` and `--stdin`. They also accept an explicit `--config` and check its path before reusing a Host. [#159](https://github.com/Saturn-Universe/Saturn/issues/159) · [#160](https://github.com/Saturn-Universe/Saturn/issues/160)
+- New container sandboxes prefer working copies in the project’s `.saturn/sandboxes/`. Read-only projects and rejected mounts use the working directory under the original data directory. Existing sandboxes reopen their recorded working copies, including Windows copies with CRLF in `.gitignore`. [#151](https://github.com/Saturn-Universe/Saturn/issues/151)
+
+### TUI and developer checks
+
+- The Provider wizard distinguishes waiting for idle from reload failure and switches the session when the new model is ready. The sidebar, footer, and `/board` expose the main session’s board. Improved terminal link wrapping, idle redraws, and exit behavior with slow terminal output. [#142](https://github.com/Saturn-Universe/Saturn/issues/142) · [#143](https://github.com/Saturn-Universe/Saturn/issues/143) · [#144](https://github.com/Saturn-Universe/Saturn/issues/144) · [#145](https://github.com/Saturn-Universe/Saturn/issues/145) · [PR #146](https://github.com/Saturn-Universe/Saturn/pull/146)
+- Generated-file verification and the protocol tests that run the TypeScript compiler have their own timeouts, preventing premature failures during the default Windows `pnpm verify` run. [#164](https://github.com/Saturn-Universe/Saturn/issues/164)
+
 ## v0.1.4-dev.3
 
 2026-12-09 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.3)

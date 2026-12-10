@@ -55,6 +55,10 @@ When a Mode defines `[modes."<ref>".sandbox]`, tool execution runs inside Saturn
 | **Single-GPU Passthrough** | Set `sandbox.resources.gpu_device = 0` (Docker backend) to pass a single NVIDIA GPU to the main container after an offline `nvidia-smi` preflight check |
 | **Offline Sandbox Jobs** | Plugins can register fixed executables via `api.defineSandboxJob(...)` in offline sandboxes and atomically publish SHA-256-verified durable outputs that survive sandbox TTL cleanup |
 
+### Sandbox Working Copies
+
+New container sandboxes normally place their working copies in `<workspace>/.saturn/sandboxes/work-<hash>/work`. The [workspace data directory](/en/guide/tui-and-workflow#sqlite-storage-backups) holds SQLite, artifacts, and sandbox metadata. Existing sandboxes reopen their working copies at the recorded location. When the project is read-only or the container engine rejects the project mount, Saturn uses the sandbox directory in the workspace data directory and runs inside the container.
+
 ### Sandbox Cleanup
 
 ```bash

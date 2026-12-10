@@ -25,11 +25,24 @@ saturn update          # Check for and install CLI updates
 | `saturn serve` | `[--bind HOST:PORT] [--tls-cert FILE --tls-key FILE] [--host-identity UID\|SID]` | Publish a remote collaboration gateway for the workspace |
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | Manage remote members, devices, scoped grants, and audit logs |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "text"` | Send targeted steering to a remote run from the shell |
-| `saturn session` | `list` · `new [--title ...]` | List or create sessions |
+| `saturn session` | `list` · `new [--title ...]` | List or create sessions. With the Host stopped, `list` reads the latest 50 sessions from a committed SQLite snapshot |
+| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | Submit a task using one input method |
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | Inspect and manage runs programmatically |
+| `saturn compact RUN` | `[--through-turn ID]` · `[--summary TEXT]` | Compact conversation history for the specified Run |
 | `saturn backup / restore` | `<WORKSPACE> <BACKUP_FILE>` | Archive or restore Host SQLite state and artifacts |
 
 Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
+
+### Submit Tasks from Scripts
+
+`exec` starts or reuses the workspace Host and follows the Run to completion. `submit` returns the Run ID and exits. Use `--start-host` with `submit` when the Host is stopped. Choose one task input method. Use inline text with `--text TEXT`, a UTF-8 file with `--text-file FILE`, or UTF-8 piped or redirected input with `--stdin`.
+
+```bash
+saturn exec --config ./automation.toml --permission-mode strict --text-file ./task.md --json
+saturn submit --start-host --non-interactive --config ./automation.toml --permission-mode strict --stdin --json < ./task.md
+```
+
+Place `--config FILE` before or after `exec` or `submit`. Relative task and configuration paths resolve from the shell’s current directory. A workspace Host running with a different configuration path returns `HOST_CONFIG_MISMATCH` before submitting the Run. Use its configuration file, or wait until the workspace is idle and run `saturn shutdown` before starting with the selected file.
 
 ### Run a task in CI
 
@@ -63,8 +76,8 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/respond <request-id> <text\|choice\|done\|cancel>` | Answer or cancel a durable operator request (`ask_operator`) |
 | `/btw <question>` | Ask a side question (supports wheel/`Space` paging and `c` to copy) |
 | `/board` | Show the active Mode plugin’s web board URL |
-| `/usage` | Inspect context window usage, tokens, rate, and estimated cost |
-| `/compact [RUN\|--through-turn ID\|--summary TEXT\|summary]` | Manually compact conversation context (natural-language text becomes the summary) |
+| `/usage` | Inspect the last completed request’s CTX, effective input limit, last input estimate, actual auto-compaction trigger, latest compaction, and cost |
+| `/compact [RUN] [--through-turn ID] [--summary TEXT]` | Summarize earlier conversation. Omit the summary to generate it with the model. Shows a message when no history is eligible |
 | `/export [path]` | Export the full session as JSONL to a new file. An existing path is preserved. |
 | `/config [show\|check\|init]` | Inspect, check, or initialize user config |
 | `/cancel [runId] [reason]` | Cancel the active run (runs immediately while following) |

@@ -81,7 +81,7 @@ Session allowlists restrict listing, queries, history, runs, subagent views, and
 ## Backup & Restore
 
 1. Stop the gateway, Host, and any `saturn access` commands touching the same access database.
-2. Copy `$SATURN_ACCESS_DIR/<workspace-path-sha256>.sqlite` (default `~/.saturn/access` under the gateway user; Windows lowercases the canonical workspace path before hashing) together with `.saturn/runtime.sqlite` and `.saturn/artifacts/` (or archive the Host workspace with `saturn backup WORKSPACE BACKUP_FILE`).
+2. Copy `$SATURN_ACCESS_DIR/<workspace-path-sha256>.sqlite` (default `~/.saturn/access` under the gateway user; Windows lowercases the canonical workspace path before hashing) together with `runtime.sqlite` and `artifacts/` from the [workspace data directory](/en/guide/tui-and-workflow#sqlite-storage-backups) (or archive the Host workspace with `saturn backup WORKSPACE BACKUP_FILE`).
 3. Keep both sides stopped, move old files aside, restore files from the same snapshot batch (using `saturn restore WORKSPACE BACKUP_FILE` for Host archives), verify directory permissions, then start Host and gateway in order.
 4. Verify `GET /v1/info` succeeds for an active device and returns `401` for a device revoked before the snapshot, and confirm `saturn access audit`. Re-revoke any devices revoked after the backup timestamp before reopening public access.
 
