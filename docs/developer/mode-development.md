@@ -201,7 +201,7 @@ default_preset = "audit-review"
 
 `packages/plugin-sdk/src/index.ts` 定义了稳定版本化的插件契约（支持闭源或开源独立分发）：
 
-- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.4'`、`defineSaturnPlugin`、`defineCordisPlugin<Config, Context>`、`validatePluginCompatibility`（对 `dependencies` / `peerDependencies` 启用 SemVer 预发布兼容匹配，`devDependencies` 不拦截）
+- 常量与辅助：`SATURN_PLUGIN_API_VERSION = 1`、`SATURN_PLUGIN_SDK_VERSION = '0.1.4-dev.5'`、`defineSaturnPlugin`、`defineCordisPlugin<Config, Context>`、`validatePluginCompatibility`（对 `dependencies` / `peerDependencies` 启用 SemVer 预发布兼容匹配，`devDependencies` 不拦截）
 - `SaturnPluginRegistrarV1` 核心接口：
 
 | 成员 | 用途 |

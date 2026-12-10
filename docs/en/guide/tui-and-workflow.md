@@ -18,6 +18,12 @@ Use `/resume` to pick a session. Select **加载更早的会话** at the end of 
 
 When you save a model in `/provider` while the Host is busy, the wizard asks you to wait until the workspace is idle before reloading. If reloading fails, the wizard shows the error and lets you retry. The session switches models once the new profile is ready.
 
+## Using the slash command palette
+
+Type `/` in an empty composer to open the palette, then type the first few characters of a command to narrow the list. Use `↑` and `↓` to move the highlight and `Tab` to fill the composer with the highlighted entry. Add any arguments before pressing `Enter`. Press `Esc` to close the palette and keep your draft.
+
+The same keys work in Kitty. The arrow keys move the highlight and preserve the command text in the composer.
+
 ## High-Frequency Slash Commands
 
 - **Model & Reasoning Controls**
