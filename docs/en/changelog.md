@@ -10,7 +10,7 @@ next: false
 
 ## v0.1.4-dev.8
 
-2026-12-11 · Development prerelease. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
+2026-12-11 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
 
 - Exiting after a long run no longer waits for background status queries. A standalone `Esc` goes through a single key-sequence timeout. You can also quit during startup and stop this client's wait for the Host. [#173](https://github.com/Saturn-Universe/Saturn/issues/173) · [#174](https://github.com/Saturn-Universe/Saturn/issues/174) · [#178](https://github.com/Saturn-Universe/Saturn/issues/178)
 - `Esc` closes `/provider` during saving or reloading while a confirmed save continues. `/resume` loads sessions and later pages in the picker, where you can cancel the request. [#175](https://github.com/Saturn-Universe/Saturn/issues/175) · [#177](https://github.com/Saturn-Universe/Saturn/issues/177)
