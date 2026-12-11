@@ -8,7 +8,7 @@
   caption="单次 Run 在模型轮次、权限审批、`ask_operator`、并行子代理团队与完成守卫之间的完整执行流"
 />
 
-## 离开界面与回到任务
+## 离开界面与回到任务 {#回到中断的任务}
 
 输入 `/exit` 可以退出界面。输入框空闲且为空时，也可连续按两次 `Ctrl+C` 退出。工作区 Host 会继续执行已提交的任务。跟踪任务时，`Ctrl+C` 只退出跟踪，`Esc` 会请求中断当前任务。可用 `/attach [runId]` 重新跟踪，或重新打开原来的会话。
 
@@ -41,7 +41,7 @@
   - `/mode [name|name@version] [--save]`：查看可用 Mode 或在空闲会话中热切换 Mode；
   - `/permission [strict|default|full] [--save]`：调整当前会话工具审批策略（加 `--save` 写入全局配置）；
   - `/new [title]`：新建并切换到新会话；
-  - `/resume [sessionId|runId]`：从只读 SQLite 快照快速打开最近会话列表，或恢复暂停的任务；
+  - `/resume [sessionId|runId]`：打开会话选择器，或通过 ID 打开会话、恢复暂停的任务；
   - `/compact` 可手动整理较早的对话并保留最近工作。可用 `--summary "需要保留的进度和约束"` 提供摘要。
   - `/export [path]`：将完整会话导出为 JSONL；
   - 输入框支持 `Shift+Enter` 与 `Ctrl+J` 换行，支持滚轮与边缘拖选复制。
