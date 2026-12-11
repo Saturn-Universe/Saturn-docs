@@ -8,6 +8,17 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.8
+
+2026-12-11 · Development prerelease. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
+
+- Exiting after a long run no longer waits for background status queries. A standalone `Esc` goes through a single key-sequence timeout. You can also quit during startup and stop this client's wait for the Host. [#173](https://github.com/Saturn-Universe/Saturn/issues/173) · [#174](https://github.com/Saturn-Universe/Saturn/issues/174) · [#178](https://github.com/Saturn-Universe/Saturn/issues/178)
+- `Esc` closes `/provider` during saving or reloading while a confirmed save continues. `/resume` loads sessions and later pages in the picker, where you can cancel the request. [#175](https://github.com/Saturn-Universe/Saturn/issues/175) · [#177](https://github.com/Saturn-Universe/Saturn/issues/177)
+- `/run` reads just the run ID and status, so a long run's full details cannot push this query over the IPC reply limit. [#176](https://github.com/Saturn-Universe/Saturn/issues/176)
+- On resize, the TUI lays out visible history first and updates the rest in batches, preserving Markdown formatting, scroll position, and copy selection. [#179](https://github.com/Saturn-Universe/Saturn/issues/179)
+
+[TUI guide](./guide/tui-and-workflow) · [PR #180](https://github.com/Saturn-Universe/Saturn/pull/180)
+
 ## v0.1.4-dev.7
 
 2026-12-10 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.7)
