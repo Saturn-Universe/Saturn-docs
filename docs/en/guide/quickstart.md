@@ -79,3 +79,7 @@ saturn update                 # Check for and install CLI updates (or /update in
 ```
 
 To keep multiple named provider instances, use `saturn provider add --name <alias>` and `saturn provider rename <old> <new>` (preserving credential references).
+
+### Temporary Directories on Linux and WSL
+
+If the Host reports that the `TMPDIR` socket path is too long, set `TMPDIR` to a shorter local directory and start Saturn from the same shell. On a standard Linux or WSL installation, try `TMPDIR=/tmp saturn`. Saturn tries a socket in the temporary directory when the workspace path is too long or its filesystem cannot host a Unix socket. When the temporary path is also too long, Saturn tries a short private directory owned by the current account.

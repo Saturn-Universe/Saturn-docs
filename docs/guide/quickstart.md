@@ -81,3 +81,7 @@ saturn update                 # 检查并安装最新版本（TUI 内可用 /upd
 ```
 
 如需管理多个同类型服务商实例，可用 `saturn provider add --name <实例名>` 创建，用 `saturn provider rename <旧名> <新名>` 重命名并自动保留密钥引用。
+
+### Linux 与 WSL 的临时目录
+
+如果 Host 启动报错提示 `TMPDIR` 的 socket 路径过长，先将 `TMPDIR` 指向路径较短的本机目录，再从同一终端启动 Saturn。在标准 Linux 或 WSL 环境中，可以试用 `TMPDIR=/tmp saturn`。当工作区路径过长或文件系统无法承载 Unix socket 时，Saturn 会尝试在临时目录下建立连接。临时目录路径也过长时，会尝试使用归当前账户所有的短路径。

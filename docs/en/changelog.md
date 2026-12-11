@@ -8,6 +8,18 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.9
+
+2026-12-12 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.9)
+
+- Pasting and submitting multiline prompts preserves literal tabs and leading or trailing whitespace. The composer reuses layout for long drafts and reserves an editable row in short terminals. [#183](https://github.com/Saturn-Universe/Saturn/issues/183) · [#184](https://github.com/Saturn-Universe/Saturn/issues/184) · [#189](https://github.com/Saturn-Universe/Saturn/issues/189)
+- Fetching chunks of a large message reuses decoded content. History pagination works the same way in active workspaces and archive replay. [#185](https://github.com/Saturn-Universe/Saturn/issues/185)
+- The npm CLI package declares Node.js 26 or later. Subcommands accept trailing `--help` after options, and MCP program arguments pass through. A submission above the Host request limit is rejected before session creation. [#186](https://github.com/Saturn-Universe/Saturn/issues/186) · [#187](https://github.com/Saturn-Universe/Saturn/issues/187) · [#188](https://github.com/Saturn-Universe/Saturn/issues/188)
+- The Host can use a short, user-owned directory when the Unix socket would exceed the path limit. If that directory is unavailable, the diagnostic suggests a shorter `TMPDIR`. [#190](https://github.com/Saturn-Universe/Saturn/issues/190)
+- The Windows Host loads common PowerShell modules from the system directory and waits for child process exit after a timeout. It creates new remote credentials directories with the current account as owner and private access.
+
+[TUI guide](./guide/tui-and-workflow) · [CLI reference](./reference/cli-and-slash) · [PR #191](https://github.com/Saturn-Universe/Saturn/pull/191)
+
 ## v0.1.4-dev.8
 
 2026-12-11 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
