@@ -67,6 +67,7 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/new [title]` | 新建并切换到新会话 |
 | `/resume [sessionId\|runId]` | 快速选择最近会话或恢复暂停任务 |
 | `/attach [runId]` | 重新附着到运行中的任务 |
+| `/run [runId]` | 查看任务的 ID 和状态。省略 ID 时查看当前会话最近的任务 |
 | `/approve <id>` · `/deny <id>` | 批准或拒绝当前运行中的待审批工具调用 |
 | `/reconcile` | 查看当前任务中结果未知的操作并交互核对 |
 | `/team [--preset\|--concurrency\|--max-members\|--file]` | 启动多智能体团队或查看团队状态 |
@@ -82,4 +83,5 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/config [show\|check\|init]` | 查看、校验或初始化用户配置 |
 | `/cancel [runId] [reason]` | 取消当前运行（运行中可立即执行） |
 | `/update` | 检查并安装 Saturn 更新 |
-| `/clear` · `/help` · `/exit` | 清屏、查看帮助与退出 |
+| `/clear` · `/help` | 清屏或查看帮助 |
+| `/exit` | 退出 TUI，已提交的任务继续由工作区 Host 执行 |

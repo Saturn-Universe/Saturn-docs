@@ -67,6 +67,7 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/new [title]` | Start a new session |
 | `/resume [sessionId\|runId]` | Pick a recent session or resume a paused run |
 | `/attach [runId]` | Reattach to an active run |
+| `/run [runId]` | Show a run's ID and status. With no ID, show the most recent run in the session |
 | `/approve <id>` · `/deny <id>` | Approve or deny a pending tool request in the active run |
 | `/reconcile` | Review unresolved tool actions in the current run |
 | `/team [--preset\|--concurrency\|--max-members\|--file]` | Launch or inspect an agent team |
@@ -82,4 +83,5 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/config [show\|check\|init]` | Inspect, check, or initialize user config |
 | `/cancel [runId] [reason]` | Cancel the active run (runs immediately while following) |
 | `/update` | Check for and install Saturn updates |
-| `/clear` · `/help` · `/exit` | Clear screen, show help, or exit |
+| `/clear` · `/help` | Clear screen or show help |
+| `/exit` | Leave the TUI while the workspace Host continues submitted tasks |

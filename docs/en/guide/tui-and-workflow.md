@@ -8,15 +8,21 @@ Run `saturn` to enter the interactive terminal workbench. The TUI uses increment
   caption="End-to-end execution flow across model turns, permission gates, ask_operator, parallel teams, and completion guards"
 />
 
-## Returning to a task
+## Leaving the TUI and returning to a task
 
-You can leave the interactive UI while the workspace Host continues a submitted task. Open the session again to follow the same task. When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`; after a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
+Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. The workspace Host keeps running submitted tasks. While following a task, `Ctrl+C` detaches and `Esc` requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
+
+When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`. After a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
 Use `/reconcile` in a paused session to inspect the unresolved operation and available evidence. Only confirm an outcome you can verify. After a model connection interruption, `continue` resumes the task. An intentional cancellation ends it. In scripts, `saturn exec` follows its own task and requests cancellation if you interrupt the command or its `--timeout-ms` expires.
 
-Use `/resume` to pick a session. Select **加载更早的会话** at the end of the list to see older sessions. A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
+Use `/resume` to open the session picker. Select **加载更早的会话** at the end of the list to see older sessions. While the list or next page is loading, press `Esc` to cancel that request and close the picker.
 
-When you save a model in `/provider` while the Host is busy, the wizard asks you to wait until the workspace is idle before reloading. If reloading fails, the wizard shows the error and lets you retry. The session switches models once the new profile is ready.
+A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
+
+## Configuring a model in the TUI
+
+Use `/provider` to open the setup wizard. Press `Esc` to close it during model discovery, saving, or reloading. A save you already confirmed continues, and the TUI reports any failure. If the Host is running a task, follow the prompt to wait until the workspace is idle before reloading. The session switches models once the new profile is ready.
 
 ## Using the slash command palette
 
