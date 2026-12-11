@@ -8,6 +8,18 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.9
+
+2026-12-12 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.9)
+
+- 粘贴和提交多行提示词时保留字面制表符和首尾空白。长草稿复用排版结果，窗口很矮时优先留出可编辑的输入行。[#183](https://github.com/Saturn-Universe/Saturn/issues/183) · [#184](https://github.com/Saturn-Universe/Saturn/issues/184) · [#189](https://github.com/Saturn-Universe/Saturn/issues/189)
+- 分段读取大消息时复用已解码内容。普通会话和归档回放沿用相同的历史分页行为。[#185](https://github.com/Saturn-Universe/Saturn/issues/185)
+- npm CLI 包声明 Node.js 26 或更高版本。带参数的子命令支持末尾的 `--help`，MCP 程序的参数照常传递。超过 Host 请求上限的任务会在创建会话之前被拒绝。[#186](https://github.com/Saturn-Universe/Saturn/issues/186) · [#187](https://github.com/Saturn-Universe/Saturn/issues/187) · [#188](https://github.com/Saturn-Universe/Saturn/issues/188)
+- Unix socket 超出路径限制时，Host 可使用当前账户的短路径。若无法使用该目录，会提示设置更短的 `TMPDIR`。[#190](https://github.com/Saturn-Universe/Saturn/issues/190)
+- Windows Host 直接加载系统 PowerShell 的常用模块，超时后等待子进程退出。新建远程凭据目录时直接设置当前账户为所有者，并限制为账户专用。
+
+[TUI 使用指南](./guide/tui-and-workflow) · [CLI 命令参考](./reference/cli-and-slash) · [PR #191](https://github.com/Saturn-Universe/Saturn/pull/191)
+
 ## v0.1.4-dev.8
 
 2026-12-11 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)

@@ -31,11 +31,13 @@ saturn update          # 检查并安装最新版本
 | `saturn compact RUN` | `[--through-turn ID]` · `[--summary TEXT]` | 整理指定 Run 的会话历史 |
 | `saturn backup / restore` | `<WORKSPACE> <BACKUP_FILE>` | 打包或恢复工作区 SQLite 与工件 |
 
-更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。
+更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。子命令可以在已有选项后加 `--help`，例如 `saturn exec --text-file ./task.md --help`。`saturn mcp add` 中 `--` 后的参数属于 MCP 程序，包含 `--help` 时也会原样传递。
 
 ### 从脚本提交任务
 
 `exec` 启动或复用工作区 Host 并跟踪 Run 到结束。`submit` 返回 Run ID 后退出，Host 尚未启动时可加 `--start-host`。任务可以用 `--text TEXT` 内联传入，也可以用 `--text-file FILE` 读取 UTF-8 文件，或用 `--stdin` 接收 UTF-8 管道或重定向。三种方式任选一种。
+
+如果内容超过 Host 的请求大小上限，CLI 会在创建会话和 Run 之前拒绝提交。长参考资料可以保存到工作区文件里，再用一段较短的任务说明让 Agent 读取该文件。
 
 ```bash
 saturn exec --config ./automation.toml --permission-mode strict --text-file ./task.md --json

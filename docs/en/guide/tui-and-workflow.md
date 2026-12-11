@@ -28,6 +28,8 @@ Use `/provider` to open the setup wizard. Press `Esc` to close it during model d
 
 Type `/` in an empty composer to open the palette, then type the first few characters of a command to narrow the list. Use `↑` and `↓` to move the highlight and `Tab` to fill the composer with the highlighted entry. Add any arguments before pressing `Enter`. Press `Esc` to close the palette and keep your draft.
 
+When you paste code, tables, or multiline prompts, Saturn preserves literal tabs and leading or trailing whitespace in the draft and the submitted text. The composer displays tabs as spaces. In a very short terminal, it reserves an editable row and shows the status information that fits.
+
 The same keys work in Kitty. The arrow keys move the highlight and preserve the command text in the composer.
 
 ## High-Frequency Slash Commands

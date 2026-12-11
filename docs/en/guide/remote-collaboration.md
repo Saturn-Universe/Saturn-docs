@@ -89,6 +89,8 @@ Session allowlists restrict listing, queries, history, runs, subagent views, and
 
 Use two separate low-privilege OS accounts: a **Host account** for the agent and workspace tools, and a **Gateway account** for `saturn serve` and server-side `saturn access` commands. Keep gateway binaries, TLS private keys, and `$SATURN_ACCESS_DIR` inaccessible to the Host account. Only SHA-256 digests of invite codes and device tokens are stored on disk (`0700` on Unix; current-user DACL on Windows). Clients protect stored device tokens with Windows DPAPI, Linux Secret Service where available, or restricted files.
 
+On Windows, you can point `SATURN_ACCESS_DIR` to a directory that Saturn will create at first use with private access and the running account as its owner. An existing credentials directory must belong to the account running the gateway or client.
+
 ### Unix Socket
 
 Create a dedicated IPC group shared by Host (e.g., UID `1201`) and Gateway (group GID `1203`). Start Host under the Host account and run `saturn -C /srv/saturn/project init` once:

@@ -95,6 +95,8 @@ saturn access audit --limit 100 --member Bo
 
 凭据目录默认为网关账户的 `~/.saturn/access`，可以通过 `SATURN_ACCESS_DIR` 指定专用绝对路径。成员库按工作区分开，其中只保存邀请码和设备令牌的 SHA-256 摘要。Unix 目录权限为 `0700`，Windows 使用当前用户专属 DACL。客户端在 Windows 用 DPAPI 保护设备令牌，在可用的 Linux 桌面密钥环中使用 Secret Service，其他环境使用受限文件。
 
+在 Windows 上，可以指定一个尚未创建的目录，让 Saturn 在首次使用时为当前账户设置所有者和独占权限。使用已有凭据目录时，目录所有者须与运行网关或客户端的账户一致。
+
 ### Unix Socket
 
 为 Host 和网关建立专用 IPC 组，让这两个账户加入。以下示例假设 Host UID 为 `1201`，专用组 GID 为 `1203`。工作区使用原生文件系统上的短路径，例如 `/srv/saturn/project`。允许网关账户穿越祖先目录，保持这些目录仅所有者可写。工作区和 `.saturn` 目录由 Host 管理，网关账户仅获专用 `gateway.sock` 的组访问权限，常规 Host socket 仅供 Host 账户使用。

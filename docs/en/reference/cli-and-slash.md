@@ -37,6 +37,10 @@ Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`
 
 `exec` starts or reuses the workspace Host and follows the Run to completion. `submit` returns the Run ID and exits. Use `--start-host` with `submit` when the Host is stopped. Choose one task input method. Use inline text with `--text TEXT`, a UTF-8 file with `--text-file FILE`, or UTF-8 piped or redirected input with `--stdin`.
 
+Append `--help` to view subcommand options, as in `saturn exec --text-file ./task.md --help`. In `saturn mcp add`, everything after `--` belongs to the MCP program, including `--help`.
+
+If a submission exceeds the Host request size limit, the CLI rejects it before creating a session or a Run. Put long reference material in a workspace file and submit a shorter prompt asking the agent to read it.
+
 ```bash
 saturn exec --config ./automation.toml --permission-mode strict --text-file ./task.md --json
 saturn submit --start-host --non-interactive --config ./automation.toml --permission-mode strict --stdin --json < ./task.md
