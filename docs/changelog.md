@@ -10,7 +10,7 @@ next: false
 
 ## v0.1.4-dev.8
 
-2026-12-11 · 开发预发行。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
+2026-12-11 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.8)
 
 - 修复长任务结束后退出被后台状态查询拖住的问题。单独按 `Esc` 只等待一次按键序列解析。冷启动时也可以退出，并停止本客户端发起的 Host 就绪等待。[#173](https://github.com/Saturn-Universe/Saturn/issues/173) · [#174](https://github.com/Saturn-Universe/Saturn/issues/174) · [#178](https://github.com/Saturn-Universe/Saturn/issues/178)
 - `/provider` 在保存或重载期间可按 `Esc` 收起向导，已确认的配置保存继续执行。`/resume` 在选择器内加载会话和后续页面，支持取消查询。[#175](https://github.com/Saturn-Universe/Saturn/issues/175) · [#177](https://github.com/Saturn-Universe/Saturn/issues/177)
