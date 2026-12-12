@@ -64,6 +64,10 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/model [profile\|default] [--save]` | 切换当前会话模型（加 `--save` 写入 `~/.saturn/config.toml`） |
 | `/effort [worker] <level\|off\|default> [--save]` | 切换主代理或子代理思考强度（加 `--save` 写入全局配置） |
 | `/mode [name\|name@version] [--save]` | 查看或热切换当前会话或 Host Mode（加 `--save` 写入全局配置） |
+| `/theme` · `/theme light` · `/theme dark` | 在全屏 TUI 中切换或指定明暗（[npm 开发版](../guide/themes)） |
+| `/theme list` · `/theme <id> [--save]` | 预览或按标识应用主题，支持 `notes@1/harbor` 等 Mode 主题 |
+| `/theme --save` · `/theme reset [--save]` | 保存当前偏好，或保留明暗并恢复 Saturn 内置配色 |
+| `/theme export <id>` · `/theme reload` | 导出可编辑的副本，或在客户端重载主题和偏好 |
 | `/permission [strict\|default\|full] [--save]` | 调整工具审批模式（默认仅当前会话，加 `--save` 写入全局配置） |
 | `/sandbox` | 查看当前沙箱后端与容器隔离状态 |
 | `/new [title]` | 新建并切换到新会话 |

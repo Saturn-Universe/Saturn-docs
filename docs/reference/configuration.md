@@ -6,6 +6,8 @@
 
 若要验证某个独立配置实际使用的模型，可执行 `saturn provider test <profile> --config <file>`。
 
+使用 npm 的 `dev` 通道时，把界面偏好单独写入 `$SATURN_HOME/tui.toml`（默认 `~/.saturn/tui.toml`），配色文件放在同级 `themes/` 目录。请勿将这些字段写进 `config.toml`。在客户端输入 `/theme reload` 应用修改。参见[按终端设置偏好](../guide/themes#preferences)。
+
 ::: tip 配置合并与信任规则
 - **Mode 配置合并优先级**：内置 `default@1` → `$SATURN_HOME/modes/*/mode.toml`（按目录名排序）→ `~/.saturn/config.toml` 或 `--config` 中的 `[modes."<ref>"]` 局部覆写（未声明字段自动保留）。
 - **可执行插件信任边界**：只有 `$SATURN_HOME/modes/`、`~/.saturn/config.toml` 与显式 `--config` 可启用可执行插件；工作区文件无法伪造插件信任。

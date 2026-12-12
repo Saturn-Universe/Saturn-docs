@@ -74,6 +74,7 @@ export default defineConfig({
             text: '日常使用与协作',
             items: [
               { text: 'TUI 工作台与常用工作流', link: '/guide/tui-and-workflow' },
+              { text: '终端主题与配色', link: '/guide/themes' },
               { text: 'Mode 生态与容器沙箱', link: '/guide/modes-and-sandboxes' },
               { text: '远程团队协作与部署', link: '/guide/remote-collaboration' },
             ],
@@ -148,6 +149,7 @@ export default defineConfig({
             text: 'Guides & Collaboration',
             items: [
               { text: 'TUI Workbench & Workflows', link: '/en/guide/tui-and-workflow' },
+              { text: 'Terminal themes', link: '/en/guide/themes' },
               { text: 'Modes & Container Sandboxes', link: '/en/guide/modes-and-sandboxes' },
               { text: 'Remote Team Collaboration', link: '/en/guide/remote-collaboration' },
             ],

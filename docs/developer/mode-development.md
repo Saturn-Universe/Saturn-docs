@@ -197,6 +197,17 @@ default_preset = "audit-review"
   - 可执行插件只能由 `$SATURN_HOME/modes/`、`~/.saturn/config.toml` 或显式 `--config` 加载；
   - `readonly_mounts[].container_path` 必须规范化到 `/readonly/` 下。
 
+### 随 Mode 分发终端主题
+
+使用 npm 的 `dev` 通道时，在包根目录创建 `themes/harbor.toml`，在同一包的 `mode.toml` 中加入下面的表。将 `notes@1` 换成实际的 Mode ref。
+
+```toml
+[modes."notes@1".tui]
+theme = "harbor"
+```
+
+运行 `saturn mode check ./notes` 检查推荐主题。安装后用户可以用 `/theme notes@1/harbor` 选择它。只有用户在客户端 `tui.toml` 中设置 `follow_mode_theme = true` 才会自动跟随。参见[随 Mode 分发主题](../guide/themes#mode-themes)。
+
 ## 3. `@saturn-universe/plugin-sdk` v1 API（Apache-2.0）
 
 `packages/plugin-sdk/src/index.ts` 定义了稳定版本化的插件契约（支持闭源或开源独立分发）：

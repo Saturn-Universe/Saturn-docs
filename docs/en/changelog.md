@@ -8,6 +8,17 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.10
+
+2026-12-12 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.10)
+
+- The TUI refreshes the timeline, composer, sidebar and usage indicators. `Ctrl+T` and `Ctrl+O` still toggle details. The welcome planet rotates while visible and respects `SATURN_REDUCED_MOTION=1`.
+- `/theme` switches light and dark. The keyboard picker previews palettes before applying them. Export, edit and reload TOML themes, then save a preference globally or per terminal.
+- Remote sessions use local preferences. Users can supply separate true-color and ANSI palettes, or opt in to themes recommended by installed Modes.
+- CI selects focused CLI and REPL tests on Linux and Windows for changes limited to known TUI files. Full verification runs source test shards alongside archive checks. [PR #194](https://github.com/Saturn-Universe/Saturn/pull/194)
+
+[Terminal themes](./guide/themes) · [TUI guide](./guide/tui-and-workflow) · [PR #193](https://github.com/Saturn-Universe/Saturn/pull/193)
+
 ## v0.1.4-dev.9
 
 2026-12-12 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.9)

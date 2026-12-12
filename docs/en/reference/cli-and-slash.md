@@ -66,6 +66,10 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/model [profile\|default] [--save]` | Switch model for the current session (pass `--save` to persist to `~/.saturn/config.toml`) |
 | `/effort [worker] <level\|off\|default> [--save]` | Change main or subagent reasoning effort (pass `--save` for global defaults) |
 | `/mode [name\|name@version] [--save]` | Inspect or switch session/Host Modes (pass `--save` for global defaults) |
+| `/theme` · `/theme light` · `/theme dark` | Toggle or set the appearance in the full-screen TUI ([npm `dev`](../guide/themes)) |
+| `/theme list` · `/theme <id> [--save]` | Preview themes or apply one by ID, including a bundled ID such as `notes@1/harbor` |
+| `/theme --save` · `/theme reset [--save]` | Save preferences or restore Saturn colors while keeping the current appearance |
+| `/theme export <id>` · `/theme reload` | Write an editable copy or reload themes and preferences on the client |
 | `/permission [strict\|default\|full] [--save]` | Change tool approval policy for this session (`--save` for global defaults) |
 | `/sandbox` | Inspect active sandbox backend and isolation status |
 | `/new [title]` | Start a new session |
