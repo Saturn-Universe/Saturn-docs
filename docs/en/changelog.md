@@ -15,7 +15,7 @@ next: false
 ### Terminal and scripting
 
 - The timeline, sidebar, usage display and composer support light and dark themes. Preview colors with `/theme list` and save preferences with `/theme --save`. Switching Modes now picks up the saved preference immediately. [Terminal themes](./guide/themes)
-- Enter on `/mode` opens the Mode selector. Arrow keys still let you choose another completion. Continuing a tall draft with a backslash keeps the cursor visible. Long drafts, history pagination and terminal resizing reuse more work.
+- Enter on `/mode` shows the active Mode and lists available Modes. Arrow keys still let you choose another completion. Continuing a tall draft with a backslash keeps the cursor visible. Long drafts, history pagination and terminal resizing reuse more work.
 - `exec` and `submit` accept UTF-8 files and piped input. Oversized tasks are rejected before a session is created. With the Host stopped, `saturn session list` reads the latest 50 sessions from a committed SQLite snapshot. [CLI reference](./reference/cli-and-slash)
 
 ### Teams, sessions and long tasks
