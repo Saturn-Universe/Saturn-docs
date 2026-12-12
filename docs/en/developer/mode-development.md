@@ -199,7 +199,7 @@ default_preset = "audit-review"
 
 ### Ship a terminal theme with a Mode
 
-On npm `dev`, put `themes/harbor.toml` next to the bundle's `mode.toml` and add the following table to the manifest. Replace `notes@1` with your Mode ref.
+Put `themes/harbor.toml` next to the bundle's `mode.toml` and add the following table to the manifest. Replace `notes@1` with your Mode ref.
 
 ```toml
 [modes."notes@1".tui]

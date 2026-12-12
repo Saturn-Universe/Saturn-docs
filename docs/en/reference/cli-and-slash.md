@@ -26,14 +26,26 @@ saturn update          # Check for and install CLI updates
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | Manage remote members, devices, scoped grants, and audit logs |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "text"` | Send targeted steering to a remote run from the shell |
 | `saturn session` | `list` · `new [--title ...]` | List or create sessions. With the Host stopped, `list` reads the latest 50 sessions from a committed SQLite snapshot |
-| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | Submit a task using one input method |
+| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | Choose one input method. File and pipe input require 0.1.4+ |
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | Inspect and manage runs programmatically |
-| `saturn compact RUN` | `[--through-turn ID]` · `[--summary TEXT]` | Compact conversation history for the specified Run |
-| `saturn backup / restore` | `<WORKSPACE> <BACKUP_FILE>` | Archive or restore Host SQLite state and artifacts |
+| `saturn compact RUN` (npm) | `[--through-turn ID]` · `[--summary TEXT]` | Compact conversation history for the specified Run |
 
 Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
 
+### Standalone ZIP commands
+
+Use the launcher in the extracted release directory. The npm command `saturn compact RUN` summarizes conversation history. The ZIP command with the same name takes a workspace path and compacts stored data. Stop the workspace Host before maintenance.
+
+| ZIP command | Purpose |
+| --- | --- |
+| `saturn backup WORKSPACE BACKUP_DB` | Back up SQLite state and referenced artifacts |
+| `saturn restore WORKSPACE BACKUP_DB` | Restore the backup into a workspace |
+| `saturn export-sqlite WORKSPACE OUTPUT_DB` | Export a queryable SQLite snapshot |
+| `saturn compact WORKSPACE` | Compact stored workspace history |
+
 ### Submit Tasks from Scripts
+
+File and pipe input require Saturn 0.1.4 or later (first available in 0.1.4-dev.4). On 0.1.3, use `--text`.
 
 `exec` starts or reuses the workspace Host and follows the Run to completion. `submit` returns the Run ID and exits. Use `--start-host` with `submit` when the Host is stopped. Choose one task input method. Use inline text with `--text TEXT`, a UTF-8 file with `--text-file FILE`, or UTF-8 piped or redirected input with `--stdin`.
 
@@ -66,7 +78,7 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/model [profile\|default] [--save]` | Switch model for the current session (pass `--save` to persist to `~/.saturn/config.toml`) |
 | `/effort [worker] <level\|off\|default> [--save]` | Change main or subagent reasoning effort (pass `--save` for global defaults) |
 | `/mode [name\|name@version] [--save]` | Inspect or switch session/Host Modes (pass `--save` for global defaults) |
-| `/theme` · `/theme light` · `/theme dark` | Toggle or set the appearance in the full-screen TUI ([npm `dev`](../guide/themes)) |
+| `/theme` · `/theme light` · `/theme dark` | Toggle or set the appearance in the full-screen TUI ([theme guide](../guide/themes)) |
 | `/theme list` · `/theme <id> [--save]` | Preview themes or apply one by ID, including a bundled ID such as `notes@1/harbor` |
 | `/theme --save` · `/theme reset [--save]` | Save preferences or restore Saturn colors while keeping the current appearance |
 | `/theme export <id>` · `/theme reload` | Write an editable copy or reload themes and preferences on the client |
@@ -78,7 +90,7 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/run [runId]` | Show a run's ID and status. With no ID, show the most recent run in the session |
 | `/approve <id>` · `/deny <id>` | Approve or deny a pending tool request in the active run |
 | `/reconcile` | Review unresolved tool actions in the current run |
-| `/team [--preset\|--concurrency\|--max-members\|--file]` | Launch or inspect an agent team |
+| `/team` · `/team [options] <prompt>` | Launch or inspect an agent team |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | Inspect or toggle active Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
 | `/steer <text>` (or type & press `Enter` while active) | Steer an active run live |

@@ -2,11 +2,11 @@
 
 执行 `/provider`、`saturn provider add` 或 `saturn config init` 后，用户级配置保存在 `~/.saturn/config.toml`（若设置了环境变量 `SATURN_HOME`，则位于 `$SATURN_HOME/config.toml`）。启动本地工作台、`exec`、`submit` 或 Host 时也可通过 `--config <path>` 指定独立配置文件。随时运行 `saturn config check` 校验语法、Schema 与不变量。
 
-自 v0.1.4-dev.1 起，工作区配置优先决定同名 Provider、同名 profile 和工作区默认模型，其余 Provider 由用户配置补充。指定 `--config <文件>` 时，以该文件中的 Provider 列表为准。若有任务正在运行而暂缓重载，配置已保存，任务结束后可再次加载。
+工作区配置优先决定同名 Provider、同名 profile 和工作区默认模型，其余 Provider 由用户配置补充。指定 `--config <文件>` 时，以该文件中的 Provider 列表为准。若有任务正在运行而暂缓重载，配置已保存，任务结束后可再次加载。
 
 若要验证某个独立配置实际使用的模型，可执行 `saturn provider test <profile> --config <file>`。
 
-使用 npm 的 `dev` 通道时，把界面偏好单独写入 `$SATURN_HOME/tui.toml`（默认 `~/.saturn/tui.toml`），配色文件放在同级 `themes/` 目录。请勿将这些字段写进 `config.toml`。在客户端输入 `/theme reload` 应用修改。参见[按终端设置偏好](../guide/themes#preferences)。
+把界面偏好单独写入 `$SATURN_HOME/tui.toml`（默认 `~/.saturn/tui.toml`），配色文件放在同级 `themes/` 目录。请勿将这些字段写进 `config.toml`。在客户端输入 `/theme reload` 应用修改。参见[按终端设置偏好](../guide/themes#preferences)。
 
 ::: tip 配置合并与信任规则
 - **Mode 配置合并优先级**：内置 `default@1` → `$SATURN_HOME/modes/*/mode.toml`（按目录名排序）→ `~/.saturn/config.toml` 或 `--config` 中的 `[modes."<ref>"]` 局部覆写（未声明字段自动保留）。
@@ -62,7 +62,7 @@
 | `max_steps` | `int \| "unlimited"` | `20000` | `0`（不限） | 单次 Run 最大执行步数 |
 | `max_total_tokens` | `int \| "unlimited"` | `10000000` | `0`（不限） | 单次 Run 总 Token 上限 |
 | `max_turns` | `int \| "unlimited"` | `10000` | 不限 | 单次 Run 最大 Turn 数 |
-| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | 主干 `default@1` 为 `100`，其他模式未配置时为 `25` | 每个子代理单次 Turn 的模型回复轮数。429 等未得到回复的重试单独受重试策略限制。v0.1.4-dev.1 的默认值为 `25`，按请求次数计数 |
+| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | `default@1` 为 `100`，其他模式未配置时为 `25` | 每个子代理单次 Turn 的模型回复轮数。429 等未得到回复的重试单独受重试策略限制。 |
 | `wall_time_ms` | `int \| "unlimited"` | `86400000`（24h） | 不限 | 单次 Run 墙钟超时（毫秒） |
 | `subagent_wall_time_ms` | `int \| "unlimited"` | `86400000`（24h） | `900000`（15m） | 单个子代理墙钟超时（毫秒） |
 | `model_timeout_ms` | `int > 0` | `600000`（10m） | `300000` | 单次模型请求超时（毫秒） |

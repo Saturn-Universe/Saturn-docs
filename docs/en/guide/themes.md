@@ -1,6 +1,6 @@
 # Terminal themes
 
-Use the npm `dev` channel ([installation guide](./quickstart)). Run `/theme list` in the full-screen TUI and use the arrow keys to preview the entire workspace. Press Enter to apply the preview or Esc to restore the previous colors. Run `/theme --save` to keep your choice. Remote sessions also use the files on your client.
+Run `/theme list` in the full-screen TUI and use the arrow keys to preview the entire workspace. Press Enter to apply the preview or Esc to restore the previous colors. Run `/theme --save` to keep your choice. Remote sessions also use the files on your client.
 
 ## Make your own theme
 

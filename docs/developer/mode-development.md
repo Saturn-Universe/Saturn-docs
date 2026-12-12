@@ -199,7 +199,7 @@ default_preset = "audit-review"
 
 ### 随 Mode 分发终端主题
 
-使用 npm 的 `dev` 通道时，在包根目录创建 `themes/harbor.toml`，在同一包的 `mode.toml` 中加入下面的表。将 `notes@1` 换成实际的 Mode ref。
+在包根目录创建 `themes/harbor.toml`，在同一包的 `mode.toml` 中加入下面的表。将 `notes@1` 换成实际的 Mode ref。
 
 ```toml
 [modes."notes@1".tui]

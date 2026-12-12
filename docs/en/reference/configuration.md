@@ -2,11 +2,11 @@
 
 Running `/provider`, `saturn provider add`, or `saturn config init` creates your user configuration at `~/.saturn/config.toml` (or `$SATURN_HOME/config.toml`). Pass a standalone file with `--config <path>` when launching the local workbench, `exec`, `submit`, or the Host. Validate syntax, schemas, and invariants at any time with `saturn config check`.
 
-Starting with v0.1.4-dev.1, a workspace configuration takes precedence for a matching Provider ID or profile name and for the default profile. Other Providers in the user configuration remain available. `--config` selects an independent catalog. If reloading is deferred while another task is active, the saved settings can be loaded after that task ends.
+A workspace configuration takes precedence for a matching Provider ID or profile name and for the default profile. Other Providers in the user configuration remain available. `--config` selects an independent catalog. If reloading is deferred while another task is active, the saved settings can be loaded after that task ends.
 
 Check a profile against a separately selected catalog with `saturn provider test <profile> --config <file>`.
 
-On npm `dev`, put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.saturn/tui.toml`) and color files in the adjacent `themes/` directory. Keep these settings separate from `config.toml`. Use `/theme reload` in the client to apply edits. See [Per-terminal preferences](../guide/themes#preferences).
+Put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.saturn/tui.toml`) and color files in the adjacent `themes/` directory. Keep these settings separate from `config.toml`. Use `/theme reload` in the client to apply edits. See [Per-terminal preferences](../guide/themes#preferences).
 
 ::: tip Precedence & Trust Rules
 - **Mode merge precedence**: Built-in `default@1` → `$SATURN_HOME/modes/*/mode.toml` (sorted by directory name) → `[modes."<ref>"]` overrides in `~/.saturn/config.toml` or `--config` (omitted fields are preserved).
@@ -62,7 +62,7 @@ On npm `dev`, put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.s
 | `max_steps` | `int \| "unlimited"` | `20000` | `0` (unlimited) | Max execution steps per Run |
 | `max_total_tokens` | `int \| "unlimited"` | `10000000` | `0` (unlimited) | Total token budget across a Run |
 | `max_turns` | `int \| "unlimited"` | `10000` | Unlimited | Max turns per Run |
-| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | On main, `100` for `default@1`, `25` for other modes without a configured limit | Model responses per worker turn. Attempts without a response, including HTTP 429 retries, follow the per-request retry policy. The published v0.1.4-dev.1 defaults to `25` and counts all requests |
+| `subagent_max_model_attempts` | `int \| "unlimited"` | `10000` | `100` for `default@1`, `25` for other modes without a configured limit | Model responses per worker turn. Attempts without a response, including HTTP 429 retries, follow the per-request retry policy. |
 | `wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | Unlimited | Run wall-clock deadline (ms) |
 | `subagent_wall_time_ms` | `int \| "unlimited"` | `86400000` (24h) | `900000` (15m) | Subagent wall-clock deadline (ms) |
 | `model_timeout_ms` | `int > 0` | `600000` (10m) | `300000` | Single model request timeout (ms) |

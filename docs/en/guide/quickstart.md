@@ -10,7 +10,6 @@
 
 ```bash
 npm install -g @saturn-universe/cli
-# npm install -g @saturn-universe/cli@dev
 saturn
 ```
 

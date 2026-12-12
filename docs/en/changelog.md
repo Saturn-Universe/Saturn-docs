@@ -8,6 +8,29 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4
+
+2026-12-12 · Stable · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4) · [Compare with v0.1.3](https://github.com/Saturn-Universe/Saturn/compare/v0.1.3..v0.1.4)
+
+### Terminal and scripting
+
+- The timeline, sidebar, usage display and composer support light and dark themes. Preview colors with `/theme list` and save preferences with `/theme --save`. Switching Modes now picks up the saved preference immediately. [Terminal themes](./guide/themes)
+- Enter on `/mode` opens the Mode selector. Arrow keys still let you choose another completion. Continuing a tall draft with a backslash keeps the cursor visible. Long drafts, history pagination and terminal resizing reuse more work.
+- `exec` and `submit` accept UTF-8 files and piped input. Oversized tasks are rejected before a session is created. With the Host stopped, `saturn session list` reads the latest 50 sessions from a committed SQLite snapshot. [CLI reference](./reference/cli-and-slash)
+
+### Teams, sessions and long tasks
+
+- After responding to steering, a parent with outstanding child reports releases its concurrency slot, waits for the reports, then incorporates them before reporting upstream. The main agent can also receive reports after an early response.
+- JSONL exports preserve the identity of the main agent and distinct planners across runs. Member statistics cover all turns and steps. First-message previews preserve complete graphemes.
+- Long tasks shorten older tool outputs before compacting complete turns. Shared context windows reserve space for input when a custom model's output limit approaches its window size.
+- Improved Host reconnection, approval expiry and sandbox queuing. Completion checks distinguish missing evidence (`COMPLETION_UNVERIFIED`) from external blockers (`COMPLETION_BLOCKED`).
+
+### Modes and distribution
+
+- `saturn mode check` reports distinct Cordis paths for the plugin and Host before loading and explains how to isolate the configuration directory. [#195](https://github.com/Saturn-Universe/Saturn/issues/195)
+- The [Mode quickstart](./developer/mode-quickstart) lists the tools and expected replies for the manual example and both scaffolds. The npm CLI now includes its own getting-started guide. [#196](https://github.com/Saturn-Universe/Saturn/issues/196) · [#197](https://github.com/Saturn-Universe/Saturn/issues/197)
+- CLI, Runtime and Plugin SDK are at `0.1.4`. The Plugin API stays at `1`. Stop the workspace Host and back up its database and artifacts before upgrading. Run `npm install -g @saturn-universe/cli@0.1.4` with Node.js 26 or later. [Backup and restore](./guide/tui-and-workflow#sqlite-storage-backups)
+
 ## v0.1.4-dev.10
 
 2026-12-12 · Development release on npm `dev`. [GitHub release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.10)

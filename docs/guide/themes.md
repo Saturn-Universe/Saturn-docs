@@ -1,6 +1,6 @@
 # 自定义 Saturn 终端主题
 
-使用 npm 的 `dev` 通道（[安装与升级](./quickstart)）。在全屏 TUI 中输入 `/theme list`，用 ↑↓ 预览整个界面。Enter 应用，Esc 恢复。选好后用 `/theme --save` 保存。主题只影响当前客户端，远程会话也读取本机文件。
+在全屏 TUI 中输入 `/theme list`，用 ↑↓ 预览整个界面。Enter 应用，Esc 恢复。选好后用 `/theme --save` 保存。主题只影响当前客户端，远程会话也读取本机文件。
 
 ## 做一个自己的主题
 

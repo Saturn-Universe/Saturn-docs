@@ -26,14 +26,26 @@ saturn update          # 检查并安装最新版本
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | 管理远程成员角色、设备、作用域白名单与审计 |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "内容"` | 从命令行向远程运行发送定向纠偏 |
 | `saturn session` | `list` · `new [--title ...]` | 查看或新建对话。Host 停机时，`list` 从 SQLite 已提交快照读取最近 50 个会话 |
-| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | 提交任务。三种输入方式任选一种 |
+| `saturn exec` · `saturn submit` | `--text TEXT` · `--text-file FILE` · `--stdin` | 三选一。文件和管道输入需 0.1.4 及以上正式版 |
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | 自动化观察与管理任务运行 |
-| `saturn compact RUN` | `[--through-turn ID]` · `[--summary TEXT]` | 整理指定 Run 的会话历史 |
-| `saturn backup / restore` | `<WORKSPACE> <BACKUP_FILE>` | 打包或恢复工作区 SQLite 与工件 |
+| `saturn compact RUN` (npm) | `[--through-turn ID]` · `[--summary TEXT]` | 整理指定 Run 的会话历史 |
 
 更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。子命令可以在已有选项后加 `--help`，例如 `saturn exec --text-file ./task.md --help`。`saturn mcp add` 中 `--` 后的参数属于 MCP 程序，包含 `--help` 时也会原样传递。
 
+### ZIP 独立发行包命令
+
+以下命令使用解压目录中的启动器。npm CLI 的 `saturn compact RUN` 整理会话上下文，ZIP 启动器的同名命令接收工作区路径并压缩存储。维护前请停止该工作区的 Host。
+
+| ZIP 命令 | 用途 |
+| --- | --- |
+| `saturn backup WORKSPACE BACKUP_DB` | 备份 SQLite 状态及引用的工件 |
+| `saturn restore WORKSPACE BACKUP_DB` | 将备份恢复到工作区 |
+| `saturn export-sqlite WORKSPACE OUTPUT_DB` | 导出可查询的 SQLite 快照 |
+| `saturn compact WORKSPACE` | 压缩工作区历史存储 |
+
 ### 从脚本提交任务
+
+文件和管道输入需要正式版 0.1.4 或更高版本（开发版从 0.1.4-dev.4 起支持）。使用 0.1.3 时请传入 `--text`。
 
 `exec` 启动或复用工作区 Host 并跟踪 Run 到结束。`submit` 返回 Run ID 后退出，Host 尚未启动时可加 `--start-host`。任务可以用 `--text TEXT` 内联传入，也可以用 `--text-file FILE` 读取 UTF-8 文件，或用 `--stdin` 接收 UTF-8 管道或重定向。三种方式任选一种。
 
@@ -64,7 +76,7 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/model [profile\|default] [--save]` | 切换当前会话模型（加 `--save` 写入 `~/.saturn/config.toml`） |
 | `/effort [worker] <level\|off\|default> [--save]` | 切换主代理或子代理思考强度（加 `--save` 写入全局配置） |
 | `/mode [name\|name@version] [--save]` | 查看或热切换当前会话或 Host Mode（加 `--save` 写入全局配置） |
-| `/theme` · `/theme light` · `/theme dark` | 在全屏 TUI 中切换或指定明暗（[npm 开发版](../guide/themes)） |
+| `/theme` · `/theme light` · `/theme dark` | 在全屏 TUI 中切换或指定明暗（[主题指南](../guide/themes)） |
 | `/theme list` · `/theme <id> [--save]` | 预览或按标识应用主题，支持 `notes@1/harbor` 等 Mode 主题 |
 | `/theme --save` · `/theme reset [--save]` | 保存当前偏好，或保留明暗并恢复 Saturn 内置配色 |
 | `/theme export <id>` · `/theme reload` | 导出可编辑的副本，或在客户端重载主题和偏好 |
@@ -76,7 +88,7 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/run [runId]` | 查看任务的 ID 和状态。省略 ID 时查看当前会话最近的任务 |
 | `/approve <id>` · `/deny <id>` | 批准或拒绝当前运行中的待审批工具调用 |
 | `/reconcile` | 查看当前任务中结果未知的操作并交互核对 |
-| `/team [--preset\|--concurrency\|--max-members\|--file]` | 启动多智能体团队或查看团队状态 |
+| `/team` · `/team [options] <prompt>` | 启动多智能体团队或查看团队状态 |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | 查看或开关当前会话的 Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | 查看与管理 MCP 服务及工作区信任 |
 | `/steer <消息>`（或运行中直接输入并按 `Enter`） | 运行中实时纠偏 |

@@ -4,7 +4,7 @@
 
 按 `Ctrl+T` 或 `Ctrl+O` 在时间线摘要和详情之间切换。用 `Ctrl+B` 显示或隐藏侧栏。窗口较窄时，收起侧栏能给代码和工具输出留出更多空间。
 
-使用 npm 的 `dev` 通道时，输入 `/theme` 切换深浅色。用 `/theme list` 打开列表，按 ↑↓ 预览，Enter 应用，Esc 恢复原配色。输入 `/theme --save` 保存选择。想给不同终端指定配色，参见[终端主题与配色](./themes)。启动前设置 `SATURN_REDUCED_MOTION=1` 可关闭首屏土星旋转等动画。
+输入 `/theme` 切换深浅色。用 `/theme list` 打开列表，按 ↑↓ 预览，Enter 应用，Esc 恢复原配色。输入 `/theme --save` 保存选择。想给不同终端指定配色，参见[终端主题与配色](./themes)。启动前设置 `SATURN_REDUCED_MOTION=1` 可关闭首屏土星旋转等动画。
 
 <SaturnDiagram
   name="saturn-execution-flow"
@@ -90,8 +90,23 @@ Saturn 的主控可以根据任务自动或按需拆分子代理并行推进。�
 
 ```text
 /team --concurrency 4 --max-members 6 检查所有鉴权中间件和会话恢复逻辑
-/team --preset audit-review
-/team --file ./team.json
+/team --preset audit-review 检查会话恢复逻辑
+/team --file ./team.json 检查会话恢复逻辑
+```
+
+单独输入 `/team` 查看团队。启动任务时要写明任务正文。第二条例子需要先在 `config.toml` 中配置 `audit-review` 预设。
+
+```toml
+[team_presets.audit-review]
+members = [{ id = "reviewer", parent = "main", task = "{{prompt}}" }]
+```
+
+第三条例子使用工作区中的 `team.json`，文件内容如下。
+
+```json
+{
+  "members": [{ "id": "reviewer", "parent": "main", "task": "检查会话恢复逻辑" }]
+}
 ```
 
 Mode 可以在 `[modes."<ref>".team]` 中统一约束 `max_depth`、`default_concurrency`、`max_concurrency` 和 `max_active_depth1`，并与容器沙箱并发上限协同生效；同时支持在 `[modes."<ref>".worker]`、团队预设或 `spawn_team` 成员上单独指定 `provider_id` / `model_id` 以及独立的 `max_total_tokens` / `max_turns` 预算（准入时冻结并在 Host 重启后恢复）。

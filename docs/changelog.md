@@ -8,6 +8,29 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4
+
+2026-12-12 · 正式版 · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4) · [与 v0.1.3 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.3..v0.1.4)
+
+### 终端与脚本
+
+- 时间线、侧栏、用量显示和输入框支持明暗主题。用 `/theme list` 预览配色，`/theme --save` 保存当前终端的偏好。保存后切换 Mode 仍能读取刚才的选择。[终端主题](./guide/themes)
+- 输入 `/mode` 并回车会打开 Mode 选择，方向键仍可改选其他补全项。修复长草稿用反斜杠续行后光标不可见的问题，并减少多行编辑、历史翻页及窗口缩放时的重复工作。
+- `exec` 和 `submit` 支持从 UTF-8 文件或管道读取任务。超出 Host 请求上限时，在创建会话前返回错误。Host 停机时，`saturn session list` 可从已提交的 SQLite 快照读取最近 50 个会话。[命令参考](./reference/cli-and-slash)
+
+### 团队、会话与长任务
+
+- 向等待子任务的父代理插话后，父代理处理完本轮输入仍会等待未到的报告。收齐后再汇总并交给上级，等待期间释放并发位置。主代理提前响应时也能继续接收后续报告。
+- 动态组队后，JSONL 导出按每次运行保留主代理和独立规划代理的身份。成员详情累计所有轮次与步骤，首句预览在完整字符边界截断。
+- 长任务优先缩短早期工具输出，再按完整轮次整理历史。共享上下文窗口为输入保留空间，避免自定义模型的输出上限接近窗口大小时首次请求失败。
+- 改善 Host 重连、审批到期和沙箱资源排队。完成检查区分证据不足和外部阻断，分别报告 `COMPLETION_UNVERIFIED` 和 `COMPLETION_BLOCKED`。
+
+### Mode 与分发
+
+- `saturn mode check` 可在加载前指出插件与 Host 解析到的两份 Cordis，并提示如何隔离配置目录。[#195](https://github.com/Saturn-Universe/Saturn/issues/195)
+- [Mode 教程](./developer/mode-quickstart) 分别说明手写插件、源码脚手架和 CLI 脚手架的工具与返回值。npm CLI 包含独立的安装和首次使用说明。[#196](https://github.com/Saturn-Universe/Saturn/issues/196) · [#197](https://github.com/Saturn-Universe/Saturn/issues/197)
+- CLI、Runtime 和 Plugin SDK 版本为 `0.1.4`，Plugin API 仍为 `1`。升级前停止工作区 Host，备份数据库和工件，再用 Node.js 26 或更高版本执行 `npm install -g @saturn-universe/cli@0.1.4`。[备份与恢复](./guide/tui-and-workflow#sqlite-存储与备份恢复)
+
 ## v0.1.4-dev.10
 
 2026-12-12 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.10)

@@ -1,30 +1,19 @@
 # First Mode in 5 Minutes
 
-This walkthrough builds a read-only Mode `notes@1`. The Mode manifest controls when the Plugin loads and which tools are granted; the JavaScript plugin entry registers a single tool `notes_status` that always returns the same string. Verification requires no Docker, API keys, or model calls.
+This walkthrough builds a read-only Mode `notes@1`. The Mode manifest controls when the Plugin loads and which tools are granted; the JavaScript plugin entry registers a single tool (named `notes_status` in the manual example) that always returns the same string. Verification requires no Docker, API keys, or model calls.
 
 ## 1. Prepare Your Config Directory
 
 Install or build the CLI first (see [3-Minute Quickstart](/en/guide/quickstart)). Run `saturn config init` in an empty directory to initialize your user config directory (`~/.saturn` by default, or `$SATURN_HOME`).
 
-Create the following layout inside your **config directory** (your workspace can live elsewhere):
+Choose one creation method. For the CLI scaffold, run the following in an empty working directory and go to step 4.
 
-```text
-config.toml
-modes/
-  notes/
-    mode.toml
-    plugin/
-      index.mjs
-    skills/    # optional
+```sh
+saturn mode create notes
+saturn mode install ./notes
 ```
 
-From the Saturn source repository root, you can scaffold this automatically (replace `<config-dir>` with the directory printed by `saturn config init`):
-
-```bash
-pnpm mode:create notes --output "<config-dir>/modes/notes"
-```
-
-If scaffolded automatically, jump straight to Step 4; otherwise create the two files below manually.
+From the source repository, run `pnpm mode:create notes --output "<config-dir>/modes/notes"` with the directory printed by `saturn config init` and go to step 4. To write the example by hand, create `modes/notes/plugin/` under the configuration directory and follow steps 2 and 3.
 
 ## 2. Bind the Plugin in `mode.toml`
 
@@ -88,6 +77,7 @@ Open a terminal in an empty workspace and run:
 
 ```sh
 saturn config check
+saturn mode check
 saturn host --mode notes@1
 ```
 
@@ -98,7 +88,15 @@ saturn status --json
 saturn shutdown --json
 ```
 
-Check that `result.activeMode.ref` is `notes@1` and that `result.plugins` reports `notes` as `active`. Once a model provider is configured, start `saturn --mode notes@1` and ask it to invoke `notes_status` — expected tool output: `Notes is ready.`
+In the status output, verify that `result.activeMode.ref` is `notes@1` and the matching entry in `result.plugins` is `active`. With a provider configured, open `saturn --mode notes@1` and ask it to call the tool in your row.
+
+| Method | Plugin ID | Tool | Tool output |
+| --- | --- | --- | --- |
+| Manual | `notes` | `notes_status` | `Notes is ready.` |
+| `pnpm mode:create notes` | `notes` | `notes_status` | `notes Mode is ready.` |
+| `saturn mode create notes` | `notes_helper` | `notes_helper_status` | `notes ready.` |
+
+If `saturn mode check` reports `PLUGIN_CORDIS_INSTANCE_MISMATCH`, compare the two paths in the diagnostic. Use a separate `SATURN_HOME` outside the other installation, initialize it, and install the Mode there. Use the same environment in both terminals.
 
 ## Troubleshooting
 
