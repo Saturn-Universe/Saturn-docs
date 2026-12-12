@@ -6,6 +6,8 @@ Starting with v0.1.4-dev.1, a workspace configuration takes precedence for a mat
 
 Check a profile against a separately selected catalog with `saturn provider test <profile> --config <file>`.
 
+On npm `dev`, put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.saturn/tui.toml`) and color files in the adjacent `themes/` directory. Keep these settings separate from `config.toml`. Use `/theme reload` in the client to apply edits. See [Per-terminal preferences](../guide/themes#preferences).
+
 ::: tip Precedence & Trust Rules
 - **Mode merge precedence**: Built-in `default@1` → `$SATURN_HOME/modes/*/mode.toml` (sorted by directory name) → `[modes."<ref>"]` overrides in `~/.saturn/config.toml` or `--config` (omitted fields are preserved).
 - **Executable plugin trust boundary**: Only `$SATURN_HOME/modes/`, `~/.saturn/config.toml`, and explicit `--config` files may enable executable plugins.

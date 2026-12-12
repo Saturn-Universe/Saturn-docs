@@ -2,6 +2,10 @@
 
 直接运行 `saturn` 即可进入终端工作台。TUI 采用增量历史排版与分级工具摘要，适合长会话与多智能体并行任务。
 
+按 `Ctrl+T` 或 `Ctrl+O` 在时间线摘要和详情之间切换。用 `Ctrl+B` 显示或隐藏侧栏。窗口较窄时，收起侧栏能给代码和工具输出留出更多空间。
+
+使用 npm 的 `dev` 通道时，输入 `/theme` 切换深浅色。用 `/theme list` 打开列表，按 ↑↓ 预览，Enter 应用，Esc 恢复原配色。输入 `/theme --save` 保存选择。想给不同终端指定配色，参见[终端主题与配色](./themes)。启动前设置 `SATURN_REDUCED_MOTION=1` 可关闭首屏土星旋转等动画。
+
 <SaturnDiagram
   name="saturn-execution-flow"
   alt="Saturn 任务执行与人机协同流程图"

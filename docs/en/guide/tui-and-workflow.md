@@ -2,6 +2,10 @@
 
 Run `saturn` to enter the interactive terminal workbench. The TUI uses incremental history layout and tiered tool summaries designed for long-running sessions and parallel subagent runs.
 
+Press `Ctrl+T` or `Ctrl+O` to switch between timeline summaries and details. Use `Ctrl+B` to toggle the sidebar. On narrow screens, hide it to give code and tool output more room.
+
+On npm `dev`, use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and ↓ to preview a palette. Press Enter to apply it or Esc to restore the previous one. Run `/theme --save` to keep your choice. See [Terminal themes](./themes) for custom colors and per-terminal settings. Set `SATURN_REDUCED_MOTION=1` before launch to turn off animation, including the rotating planet.
+
 <SaturnDiagram
   name="saturn-execution-flow"
   alt="Saturn Run Execution and Collaboration Flowchart"

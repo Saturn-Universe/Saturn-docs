@@ -8,6 +8,16 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.4-dev.10
+
+2026-12-12 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.10)
+
+- 调整时间线、输入框、侧栏与用量显示，保留 `Ctrl+T` 和 `Ctrl+O` 切换详情的操作。首屏土星在可见时持续旋转，可用 `SATURN_REDUCED_MOTION=1` 关闭动画。
+- `/theme` 支持切换明暗、键盘预览、导出与重载 TOML 主题。偏好可以全局保存，也可以按终端单独指定。
+- 远程会话沿用本机偏好。用户可以分别设置真彩色与 ANSI 16 色配色，也可以开启自动跟随已安装 Mode 推荐的主题。
+
+[终端主题与配色](./guide/themes) · [TUI 使用指南](./guide/tui-and-workflow) · [PR #193](https://github.com/Saturn-Universe/Saturn/pull/193)
+
 ## v0.1.4-dev.9
 
 2026-12-12 · npm 开发版通道 `dev`。[GitHub Release](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4-dev.9)

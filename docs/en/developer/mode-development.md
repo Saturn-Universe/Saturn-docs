@@ -197,6 +197,17 @@ default_preset = "audit-review"
   - Trusted config (`$SATURN_HOME/modes/`, `~/.saturn/config.toml`, or `--config`) is required to enable executable plugins.
   - Every `sandbox.readonly_mounts[].container_path` must normalize under `/readonly/`.
 
+### Ship a terminal theme with a Mode
+
+On npm `dev`, put `themes/harbor.toml` next to the bundle's `mode.toml` and add the following table to the manifest. Replace `notes@1` with your Mode ref.
+
+```toml
+[modes."notes@1".tui]
+theme = "harbor"
+```
+
+Run `saturn mode check ./notes` to check the recommendation. After installation, users can select `/theme notes@1/harbor`. Automatic switching requires `follow_mode_theme = true` in the client's `tui.toml`. See [Bundle themes with a Mode](../guide/themes#mode-themes).
+
 ## 3. `@saturn-universe/plugin-sdk` v1 API (`Apache-2.0`)
 
 `packages/plugin-sdk/src/index.ts` defines the versioned plugin contract (`Apache-2.0`, usable for open-source or proprietary plugins):
