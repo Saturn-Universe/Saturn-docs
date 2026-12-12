@@ -30,7 +30,7 @@ saturn update          # 检查并安装最新版本
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | 自动化观察与管理任务运行 |
 | `saturn compact RUN` (npm) | `[--through-turn ID]` · `[--summary TEXT]` | 整理指定 Run 的会话历史 |
 
-更多脚本参数（`--json`、`-C`、`--command-id`、退出码等）见 `saturn --advanced-help`。子命令可以在已有选项后加 `--help`，例如 `saturn exec --text-file ./task.md --help`。`saturn mcp add` 中 `--` 后的参数属于 MCP 程序，包含 `--help` 时也会原样传递。
+运行 `saturn --advanced-help` 查看 `compact RUN` 用法、脚本参数（`--json`、`-C`、`--command-id`）和退出码。`exec` 和 `submit` 可以在已有选项后加 `--help`，例如 `saturn exec --text-file ./task.md --help`。`saturn mcp add` 中 `--` 后的参数属于 MCP 程序，包含 `--help` 时也会原样传递。
 
 ### ZIP 独立发行包命令
 

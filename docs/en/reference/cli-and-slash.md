@@ -30,7 +30,7 @@ saturn update          # Check for and install CLI updates
 | `saturn run` | `list` · `show` · `attach` · `wait` · `cancel` | Inspect and manage runs programmatically |
 | `saturn compact RUN` (npm) | `[--through-turn ID]` · `[--summary TEXT]` | Compact conversation history for the specified Run |
 
-Run `saturn --advanced-help` for scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
+Run `saturn --advanced-help` for `compact RUN` usage, scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
 
 ### Standalone ZIP commands
 
@@ -49,7 +49,7 @@ File and pipe input require Saturn 0.1.4 or later (first available in 0.1.4-dev.
 
 `exec` starts or reuses the workspace Host and follows the Run to completion. `submit` returns the Run ID and exits. Use `--start-host` with `submit` when the Host is stopped. Choose one task input method. Use inline text with `--text TEXT`, a UTF-8 file with `--text-file FILE`, or UTF-8 piped or redirected input with `--stdin`.
 
-Append `--help` to view subcommand options, as in `saturn exec --text-file ./task.md --help`. In `saturn mcp add`, everything after `--` belongs to the MCP program, including `--help`.
+Append `--help` to view options for `exec` and `submit`, as in `saturn exec --text-file ./task.md --help`. In `saturn mcp add`, everything after `--` belongs to the MCP program, including `--help`.
 
 If a submission exceeds the Host request size limit, the CLI rejects it before creating a session or a Run. Put long reference material in a workspace file and submit a shorter prompt asking the agent to read it.
 
