@@ -8,6 +8,23 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.1
+
+2026-12-13 · Major update · npm `latest` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.1) · [Compare with v0.1.4](https://github.com/Saturn-Universe/Saturn/compare/v0.1.4..v0.1.5-dev.1)
+
+This release ships on npm’s `latest` channel with the `-dev.1` suffix. Older CLI versions may skip the update notification. Run `npm install -g @saturn-universe/cli@latest` and check the installed version with `saturn --version`.
+
+### Tool calls and long-running tasks
+
+- When a report from a tool such as `wiki_lint` exceeds the journal budget, Saturn returns `TOOL_RESULT_TOO_LARGE` so the agent can narrow the query or try another approach. If the first content block is text, the agent gets a preview of up to 4,096 characters. History omits the full oversized report. The 8 MiB storage limit per batch still applies. [#200](https://github.com/Saturn-Universe/Saturn/issues/200)
+- A batch of parallel calls counts as one failed decision if every call fails. The agent can use the feedback to change course. A nonzero exit code in a successful result no longer counts as a failure on its own. Repeated failed decisions across rounds still trigger loop protection. [#201](https://github.com/Saturn-Universe/Saturn/issues/201)
+- The executor isolates cyclic or deeply nested tool results. Timed-out calls keep their slots until they exit, and retries after read exceptions use increasing delays. Uncertain writes still require verification to avoid duplicate effects. [#202](https://github.com/Saturn-Universe/Saturn/issues/202) · [#203](https://github.com/Saturn-Universe/Saturn/issues/203)
+
+### Terminal and Host
+
+- The TUI polls more frequently when fresh Thinking or response text arrives and backs off when the text stays unchanged. [#199](https://github.com/Saturn-Universe/Saturn/issues/199)
+- Set `exit_policy = "if_idle"` under `[host]` in `~/.saturn/config.toml` to stop the Host after the last local TUI exits and all runs finish. Reconnecting cancels a pending shutdown. The default `keep_alive` keeps the Host running. Selecting `shutdown` may interrupt unfinished work. [#198](https://github.com/Saturn-Universe/Saturn/issues/198)
+
 ## v0.1.4
 
 2026-12-12 · Stable · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4) · [Compare with v0.1.3](https://github.com/Saturn-Universe/Saturn/compare/v0.1.3..v0.1.4)

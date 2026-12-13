@@ -8,6 +8,23 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.1
+
+2026-12-13 · 重大更新 · npm `latest` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.1) · [与 v0.1.4 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.4..v0.1.5-dev.1)
+
+本版保留 `-dev.1` 版本号，发布到 npm 的 `latest` 通道。旧版 CLI 可能不会提示这次升级。可运行 `npm install -g @saturn-universe/cli@latest`，再用 `saturn --version` 确认版本。
+
+### 工具调用与长任务恢复
+
+- `wiki_lint` 等工具的报告过大时，Saturn 会返回 `TOOL_RESULT_TOO_LARGE`，让代理可以缩小查询范围或改用其他方法。若首个内容块是文本，会保留最多 4,096 个字符供预览。完整超限报告不会写入历史，存储层仍保留 8 MiB 的单批上限。[#200](https://github.com/Saturn-Universe/Saturn/issues/200)
+- 一轮内并行尝试多个路径，即使全部失败，也只计作一次失败决策。代理可以根据反馈调整策略。成功结果中的非零退出码不再单独触发无进展判定。跨轮持续失败仍会触发停止保护。[#201](https://github.com/Saturn-Universe/Saturn/issues/201)
+- 工具返回循环引用或嵌套过深的数据时，执行器会隔离错误。超时后仍在执行的调用继续占用并发名额，只读调用异常后的重试会逐步延长等待时间。写入结果不确定时仍需核实，避免重复操作。[#202](https://github.com/Saturn-Universe/Saturn/issues/202) · [#203](https://github.com/Saturn-Universe/Saturn/issues/203)
+
+### 终端与 Host
+
+- Thinking 和正文有新内容时，终端会加快刷新。内容不变时逐步降低轮询频率。[#199](https://github.com/Saturn-Universe/Saturn/issues/199)
+- 在 `~/.saturn/config.toml` 的 `[host]` 下设置 `exit_policy = "if_idle"`，最后一个本地 TUI 退出后，Host 会等所有任务结束再关停。等待期间重新连接会取消关停。默认值 `keep_alive` 保留后台运行，显式选择 `shutdown` 可能中断未完成的任务。[#198](https://github.com/Saturn-Universe/Saturn/issues/198)
+
 ## v0.1.4
 
 2026-12-12 · 正式版 · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.4) · [与 v0.1.3 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.3..v0.1.4)
