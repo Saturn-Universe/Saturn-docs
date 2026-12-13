@@ -8,6 +8,20 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.2
+
+2026-12-13 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.2) · [与 v0.1.5-dev.1 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.1..v0.1.5-dev.2)
+
+本版只发布到 `dev` 通道。运行 `npm install -g @saturn-universe/cli@0.1.5-dev.2` 可以安装此版本。`latest` 仍为 `0.1.5-dev.1`。
+
+### 大型工作区启动与恢复
+
+- Host 复用已校验的归档查询缓存，按需读取历史记录。保存检查点时只处理有变化的记录，减少连续重启时的内存占用和等待时间。
+- 连接期间显示等待时间。可用时先显示近期对话，允许提前输入任务。按 `Esc` 可撤回尚未提交的启动草稿。
+- 已退出且完成清理的进程不再重复清理。缓存丢失或损坏时会从归档重建，首次打开仍需额外时间。导出的 SQLite 文件保留完整索引。
+
+在包含 232,012 条归档事件的 WSL 测试副本上，六次缓存命中时，从启动 CLI 到本地模拟模型收到请求用了 2.32–2.49 秒，Host 峰值内存为 383–395 MiB。缓存损坏后首次启动约需 14.5 秒。实际耗时取决于硬件和工作区。 [#204](https://github.com/Saturn-Universe/Saturn/pull/204)
+
 ## v0.1.5-dev.1
 
 2026-12-13 · 重大更新 · npm `latest` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.1) · [与 v0.1.4 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.4..v0.1.5-dev.1)

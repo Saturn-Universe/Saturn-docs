@@ -8,6 +8,20 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.2
+
+2026-12-13 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.2) · [Compare with v0.1.5-dev.1](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.1..v0.1.5-dev.2)
+
+Install this preview with `npm install -g @saturn-universe/cli@0.1.5-dev.2`. The `latest` tag remains on `0.1.5-dev.1`.
+
+### Startup and recovery in large workspaces
+
+- The Host reuses verified query caches and loads archived records on demand. Incremental checkpoints reduce memory use and keep repeated starts fast after edits.
+- The terminal shows connection time and previews recent conversations when available. You can type ahead and press `Esc` to withdraw an unsent startup draft.
+- Saturn remembers successful process cleanup across restarts. Missing or damaged caches are rebuilt from the archive, which makes the first launch slower. SQLite exports retain their full indexes.
+
+In a WSL test copy with 232,012 archived events, six warm CLI starts reached a local mock provider in 2.32–2.49 seconds. Peak Host memory was 383–395 MiB. Rebuilding a damaged cache took about 14.5 seconds. Results vary with hardware and workspace size. [#204](https://github.com/Saturn-Universe/Saturn/pull/204)
+
 ## v0.1.5-dev.1
 
 2026-12-13 · Major update · npm `latest` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.1) · [Compare with v0.1.4](https://github.com/Saturn-Universe/Saturn/compare/v0.1.4..v0.1.5-dev.1)
