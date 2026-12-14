@@ -111,14 +111,14 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
 | `/hosts` | Inspect and manage Hosts across workspaces (`dev`) |
 | `/queue` | Retrieve, prioritize or remove pending messages (`dev`) |
-| `/tasks` · `/search` | View tasks or search loaded output (`dev`) |
+| `/search` | Search loaded output (`dev`) |
 | `/fork` · `/rewind` | Prepare a draft for a new session from a conversation excerpt (`dev`) |
 | `/diff` · `/checkpoint` · `/undo` | Inspect Git changes, take a checkpoint or review a file restore (`dev`) |
 | `/steer <text>` (or type & press `Enter` while active) | Steer an active run live |
 | `/respond <request-id> <text\|choice\|done\|cancel>` | Answer or cancel a durable operator request (`ask_operator`) |
 | `/btw <question>` | Ask a side question (supports wheel/`Space` paging and `c` to copy) |
 | `/board` | Show the active Mode plugin’s web board URL |
-| `/usage` | Inspect the last completed request’s CTX, effective input limit, last input estimate, actual auto-compaction trigger, latest compaction, and cost |
+| `/usage` | Inspect per-agent request and token counts, the last completed request’s CTX, effective input limit, last input estimate, actual auto-compaction trigger, latest compaction, and cost |
 | `/compact [RUN] [--through-turn ID] [--summary TEXT]` | Summarize earlier conversation. Omit the summary to generate it with the model. Shows a message when no history is eligible |
 | `/export [path]` | Export the full session as JSONL to a new file. An existing path is preserved. |
 | `/config [show\|check\|init]` | Inspect, check, or initialize user config |

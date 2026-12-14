@@ -8,6 +8,23 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.4
+
+2026-12-14 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.4) · [Compare with v0.1.5-dev.3](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.3..v0.1.5-dev.4) · [#208](https://github.com/Saturn-Universe/Saturn/pull/208) · [#211](https://github.com/Saturn-Universe/Saturn/pull/211)
+
+Install this preview with `npm install -g @saturn-universe/cli@0.1.5-dev.4`. npm `latest` remains on `0.1.5-dev.1`.
+
+### Terminal interaction
+
+- Scroll, expand and filter agents and changed files independently. Click an agent to view its timeline and press Esc to return to main. Each agent keeps its draft in this terminal. Stopping the entire Run from an empty composer requires confirmation.
+- `/search`, `/usage`, `/rewind` and `/diff` open in the timeline area. Compare request and token counts by agent in `/usage`. Confirm a message in `/rewind` to start a new draft from an excerpt while keeping the original session and files intact.
+- Default and Coding show Git changes in the sidebar. Other Modes can opt in with `diff_sidebar`. Timeline edit summaries and manual `/diff` remain available. Use `/queue` for pending messages. The `/tasks` command has been removed.
+- Fixed arrow keys inserting `9A` or `9B` in the slash command composer on affected terminals. Thanks to [@sai-7i for the report](https://github.com/Saturn-Universe/Saturn/pull/167#issuecomment-7701333755).
+
+### Host and model input
+
+- Switching agents cancels stale navigation requests. Model requests carry less repeated context. The TUI shows new event and pending approval counts on reconnect.
+
 ## v0.1.5-dev.3
 
 2026-12-14 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.3) · [Compare with v0.1.5-dev.2](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.2..v0.1.5-dev.3) · [#205](https://github.com/Saturn-Universe/Saturn/pull/205)
