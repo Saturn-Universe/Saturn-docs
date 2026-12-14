@@ -32,6 +32,8 @@ At the Saturn prompt, try:
 
 ## 2. Other Installation Options
 
+To try the preview channel, run `npm install -g @saturn-universe/cli@dev`. Run `npm install -g @saturn-universe/cli@latest` to switch back.
+
 ### CLI and Container Image
 
 Run the installer for your platform (pulls `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest` by default). Docker is optional for host-only execution; if Docker is unavailable, the installer warns and skips pulling the image. Pass `--no-docker` / `-NoDocker` to skip the image explicitly, or `--registry` / `-Registry` to use a custom npm registry:

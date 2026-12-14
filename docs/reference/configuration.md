@@ -23,6 +23,7 @@
 | `version` | `1` | 是 | 固定 `1` | 配置文件 Schema 版本号 |
 | `default_profile` | `string` | 有 Provider/Profile 时必填 | 格式 `<provider>/<model>` | 默认使用的模型 Profile，必须存在于已展开的 Provider/Profile 集合中 |
 | `check_updates` | `boolean` | 否 | `true` | 设为 `false` 可关闭 CLI 启动时的静默更新提示 |
+| `host` | `table` | 否 | `exit_policy = "keep_alive"` | [最后一个本地 TUI 退出时的行为](#host-exit) |
 | `workspace_tools` | `boolean` | 否 | `true` | 是否默认启用内置工作区文件与搜索工具 |
 | `task_profiles` | `Record<string, string>` | 否 | `{}` | 按任务类型映射到已存在的 Profile 名称（值必须匹配有效 Profile） |
 | `trusted_mcp_workspaces` | `string[]` | 否 | `[]`（最多 256 项） | 已通过 `saturn mcp trust` 放行 `.mcp.json` 的工作区规范路径列表 |
@@ -34,6 +35,19 @@
 | `skills` | `table` | 否 | — | 显式注册的 Agent Skills（`[skills."name@1"]`） |
 | `team_presets` | `table` | 否 | — | 可复用多智能体团队预设（`/team --preset <name>` 或 Mode `default_preset` 调用） |
 | `modes` | `table` | 否* | — | 自定义 Mode 或对已安装 Mode Bundle 的局部覆写 |
+
+### 本地 Host 退出策略 {#host-exit}
+
+默认情况下，输入 `/exit` 后 Host 继续在后台运行。若希望工作区空闲后自动关闭 Host，可在 `config.toml` 中设置以下选项。
+
+```toml
+[host]
+exit_policy = "if_idle"
+```
+
+- `keep_alive` 为默认值，Host 持续在后台运行。
+- `if_idle` 在最后一个本地 TUI 退出后，等待运行中和已暂停的任务全部结束。等待期间重新连接会取消关停。
+- `shutdown` 在最后一个本地 TUI 退出后立即请求关停，可能中断未完成的任务。
 
 ---
 

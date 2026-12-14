@@ -23,6 +23,7 @@ Put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.saturn/tui.toml
 | `version` | `1` | Yes | Must be `1` | Configuration schema version |
 | `default_profile` | `string` | Required when profiles exist | `<provider>/<model>` | Default model profile; must match an expanded provider/profile entry |
 | `check_updates` | `boolean` | No | `true` | Set `false` to disable quiet startup update checks |
+| `host` | `table` | No | `exit_policy = "keep_alive"` | [Host behavior when the last local TUI exits](#host-exit) |
 | `workspace_tools` | `boolean` | No | `true` | Enable built-in workspace file and search tools by default |
 | `task_profiles` | `Record<string, string>` | No | `{}` | Map task types to existing profile names |
 | `trusted_mcp_workspaces` | `string[]` | No | `[]` (max 256) | Canonical workspace paths whose `.mcp.json` files were approved via `saturn mcp trust` |
@@ -34,6 +35,19 @@ Put terminal preferences in `$SATURN_HOME/tui.toml` (default `~/.saturn/tui.toml
 | `skills` | `table` | No | — | Explicitly declared Agent Skills (`[skills."name@1"]`) |
 | `team_presets` | `table` | No | — | Reusable multi-agent team presets (`/team --preset <name>` or Mode `default_preset`) |
 | `modes` | `table` | No* | — | Custom Mode definitions or overrides for installed Mode bundles |
+
+### Local Host exit policy {#host-exit}
+
+By default, `/exit` leaves the Host running. To let it stop once the workspace is idle, set the following in `config.toml`.
+
+```toml
+[host]
+exit_policy = "if_idle"
+```
+
+- `keep_alive` keeps the Host running in the background. This is the default.
+- `if_idle` waits for active and paused runs to finish after the last local TUI exits. Reconnecting cancels the pending shutdown.
+- `shutdown` requests immediate shutdown when the last local TUI exits. This can interrupt unfinished tasks.
 
 ---
 

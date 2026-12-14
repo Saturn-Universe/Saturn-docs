@@ -14,13 +14,13 @@ Use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and 
 
 ## Leaving the TUI and returning to a task {#returning-to-a-task}
 
-Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. The workspace Host keeps running submitted tasks. While following a task, `Ctrl+C` detaches and `Esc` first dismisses an open panel, clears a selection or withdraws pending input. With nothing to dismiss or withdraw, Esc requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
+Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. By default, the workspace Host keeps running submitted tasks. You can change the [Host exit policy](../reference/configuration#host-exit). While following a task, `Ctrl+C` detaches and `Esc` first dismisses an open panel, clears a selection or withdraws pending input. With nothing to dismiss or withdraw, Esc requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
 
 When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`. After a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
 Use `/reconcile` in a paused session to inspect the unresolved operation and available evidence. Only confirm an outcome you can verify. After a model connection interruption, `continue` resumes the task. An intentional cancellation ends it. In scripts, `saturn exec` follows its own task and requests cancellation if you interrupt the command or its `--timeout-ms` expires.
 
-Use `/resume` to open the session picker. Select **加载更早的会话** at the end of the list to see older sessions. While the list or next page is loading, press `Esc` to cancel that request and close the picker.
+Use `/resume` to open the session picker, or launch `saturn --session <id>` to open a specific session. Select **加载更早的会话** at the end of the list to see older sessions. While the list or next page is loading, press `Esc` to cancel that request and close the picker.
 
 A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
 
@@ -175,6 +175,10 @@ saturn mcp list
 ## SQLite Storage & Backups
 
 Session events are compressed in `runtime.sqlite` and artifacts are stored in `artifacts/` in the workspace data directory. New workspaces use `$SATURN_HOME/workspaces/<workspace-path-sha256>/` by default. The default `SATURN_HOME` is `~/.saturn`. Projects with an existing `<workspace>/.saturn/runtime.sqlite` keep using that directory.
+
+Large workspaces can store a query cache alongside the database. `runtime.sqlite.query-cache` contains session data, so protect it like the database. You can omit it from backups or remove it after stopping the Host. Saturn rebuilds missing, stale or damaged caches from the archive, which can slow the next startup.
+
+The cache uses up to about 192 MiB. On Linux, loading a cached archive may also use up to about 768 MiB of temporary disk space for query tables. Closing the database connection releases that space.
 
 With the Host stopped, run `saturn session list` in the project or use `saturn -C <workspace> session list`. The CLI reads the latest 50 sessions from a committed SQLite snapshot. It reports errors if the database is locked or corrupt, or if the snapshot is unavailable.
 

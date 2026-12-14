@@ -34,6 +34,8 @@ Saturn 会读取当前工作区并给出结构化说明。
 
 ## 2. 其他安装方式
 
+要试用开发预览版，运行 `npm install -g @saturn-universe/cli@dev`。要切回默认通道，运行 `npm install -g @saturn-universe/cli@latest`。
+
 ### 一键安装 CLI 与沙箱镜像
 
 按操作系统运行安装脚本（默认拉取 `ghcr.io/saturn-universe/saturn/saturn-sandbox:latest`）。仅宿主机直跑时无需 Docker；若未启动 Docker，脚本会给出提示并跳过镜像拉取。也可传入 `--no-docker` / `-NoDocker` 跳过容器镜像，或通过 `--registry` / `-Registry` 指定 npm 镜像源：
