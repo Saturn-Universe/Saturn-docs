@@ -8,6 +8,23 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.5
+
+2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.5) · [与 v0.1.5-dev.4 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.4...v0.1.5-dev.5) · [#213](https://github.com/Saturn-Universe/Saturn/pull/213) · [#227](https://github.com/Saturn-Universe/Saturn/pull/227) · [#228](https://github.com/Saturn-Universe/Saturn/pull/228) · [#229](https://github.com/Saturn-Universe/Saturn/pull/229)
+
+使用 `npm install -g @saturn-universe/cli@0.1.5-dev.5` 安装此预览版。npm `latest` 保持在 `0.1.5-dev.1`。
+
+### 在终端里管理知识库
+
+- Mode 可以提供本地命令。安装支持这些命令的 Knowledge Wiki 后，在空闲的本地主会话里输入 `/wiki` 即可管理知识库。用 `/wiki status` 查看当前项目使用的库。
+- 不同工作区可以通过交付 ID 传递文档。更新两端的 Mode 后，支持交付的导出工具可以把脱敏 Markdown 交给指定的 Wiki 插件。Wiki 按内容摘要去重，原有的本地导入方式仍可用。
+
+### 运行稳定性
+
+- Mode 可向同一 Run 内获准的成员共享只读数据集或已批准的私有服务。后加入的 Worker 仍需授权。资源不可用时，依赖它的任务会暂停，恢复前重新检查。
+- 插件作者可以把耗时工具放在独立进程里运行。Host 限制消息大小和执行时间，在取消时回收进程。写入结果未知时，插件可凭持久化回执核对结果。
+- CLI 仅在需要离线预览时加载存储模块，减少常规启动的等待和内存占用。
+
 ## v0.1.5-dev.4
 
 2026-12-14 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.4) · [与 v0.1.5-dev.3 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.3..v0.1.5-dev.4) · [#208](https://github.com/Saturn-Universe/Saturn/pull/208) · [#211](https://github.com/Saturn-Universe/Saturn/pull/211)

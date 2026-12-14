@@ -8,6 +8,23 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.5
+
+2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.5) · [Compare with v0.1.5-dev.4](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.4...v0.1.5-dev.5) · [#213](https://github.com/Saturn-Universe/Saturn/pull/213) · [#227](https://github.com/Saturn-Universe/Saturn/pull/227) · [#228](https://github.com/Saturn-Universe/Saturn/pull/228) · [#229](https://github.com/Saturn-Universe/Saturn/pull/229)
+
+Install this preview with `npm install -g @saturn-universe/cli@0.1.5-dev.5`. npm `latest` remains on `0.1.5-dev.1`.
+
+### Manage knowledge libraries in the terminal
+
+- Modes can contribute local commands. With a compatible Knowledge Wiki installed, run `/wiki` from an idle local main session to manage libraries. Use `/wiki status` to check which library the project uses.
+- Updated Modes can pass documents between workspaces by ID. A participating exporter can send redacted Markdown to the designated Wiki plugin. Wiki deduplicates imports by digest and continues to accept local receipts.
+
+### Runtime reliability
+
+- A Mode can share a read-only dataset or an approved private service with authorized members of one Run. Late joiners need a grant too. Dependent work pauses when a required resource is unavailable and resumes after revalidation.
+- Plugin authors can run slow tools in separate processes. The Host limits message size and execution time and terminates cancelled processes. Plugins can reconcile uncertain writes against durable receipts.
+- The CLI loads the storage module only for offline previews, reducing startup work and memory use on the normal path.
+
 ## v0.1.5-dev.4
 
 2026-12-14 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.4) · [Compare with v0.1.5-dev.3](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.3..v0.1.5-dev.4) · [#208](https://github.com/Saturn-Universe/Saturn/pull/208) · [#211](https://github.com/Saturn-Universe/Saturn/pull/211)

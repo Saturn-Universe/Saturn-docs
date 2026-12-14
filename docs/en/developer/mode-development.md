@@ -248,6 +248,19 @@ Keep each section `id` stable within the Run. Saturn skips a section when its te
 - **Durable operator requests (`ask_operator`)**: Supports `text`, `choice` (with `{ id, label }` options), and `external` requests. Pauses the caller's turn, releases its worker slot, survives Host restarts, and resumes the originating turn once answered via `/respond <request-id> text|choice|done|cancel` or remote `operator.respond`.
 - **Completion guards**: `api.registerCompletionGuard(id, check)` runs when a Run is about to complete normally and returns `{ kind: 'allow' }`, `{ kind: 'wait', reason }`, or `{ kind: 'continue', reason, input }`. Pair with `api.bindCoordinatorWake()` captured during a Run callback to wake the Coordinator when external conditions settle.
 
+### Choose a plugin interface
+
+| Goal | Interface | Boundary |
+| --- | --- | --- |
+| Add a local command | `[[commands]]` and `setupCommands` | An idle local main session can invoke it. The model and remote clients cannot. |
+| Share an approved resource | `registerRunResource` | Authorize members individually, including late joiners. Check availability after restart. |
+| Run a slow handler | `defineIsolatedTool` and `registerTool` | The process runs with the user's OS permissions. Use a sandbox for filesystem or network restrictions. |
+| Transfer a document | `defineArtifactExchange` | Name one receiving plugin and a versioned contract. Return the ID to the model and keep the bytes in the exchange. |
+
+Check for optional SDK methods before use. Fail closed if a required resource is missing. For writes, persist a receipt keyed by `executionKey` and check it during reconciliation. The Host cannot infer whether an interrupted write succeeded.
+
+See the [Mode SDK examples](https://github.com/Saturn-Universe/Saturn/blob/main/docs/mode-development.md) for provider lifecycle, cancellation and message limits.
+
 ## 4. Offline Sandbox Jobs & Durable Outputs
 
 Trusted registrar plugins can bind a fixed executable shipped inside the sandbox image (requires `tools.process_manager`, writable main sandbox, `network = "none"`, and target services disabled):

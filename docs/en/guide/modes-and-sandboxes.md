@@ -7,6 +7,12 @@ Saturn ships with `default@1` for general development and distributes domain wor
 - **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)** (`ctf@1`): extracted from core into a dedicated competition bundle with a 3D live web board, per-challenge notes and evidence, CTFd / GZCTF / CTF Plus integration, and an automated redacted knowledge loop with `knowledge-wiki`. Uses Docker with a dedicated container per worker.
 - **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)** (`wiki-build@1` / `wiki-query@1` / `wiki-verify@1` / `wiki-dream@1`): builds a local wiki from source documents with two-stage verification, periodic dream consolidation, and source-traceable answers.
 
+### Use one Wiki in two projects
+
+Install a [Knowledge Wiki bundle with local commands](https://github.com/Saturn-Universe/knowledge-wiki). In an idle local main session, enter `/wiki status` to check the current library. If the first project uses a local Wiki, run `/wiki import research` and confirm the copy. The original stays in place. Open the second project and run `/wiki use research`. Check `/wiki status` in both projects before publishing.
+
+To transfer a single document, use a compatible exporter and give its handoff ID to Wiki Build under the same Saturn home. The receiving plugin verifies the document and reuses an existing import with the same digest. Keep the original document. Handoff IDs expire.
+
 ### Installing, Validating, and Switching Modes
 
 ```bash

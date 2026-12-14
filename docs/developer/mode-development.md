@@ -248,6 +248,19 @@ theme = "harbor"
 - **持久化人工请求（`ask_operator`）**：支持 `text`、`choice`（带 `{ id, label }` 选项）与 `external`（人工在外部执行）三种类型，暂停调用方 Turn 并释放 Worker 槽位，重启后自动恢复。本地 TUI 与远程 `lead` 可通过 `/respond <request-id> text|choice|done|cancel` 或 `operator.respond` 回应并续跑原 Turn。
 - **完成守卫（Completion Guards）**：`api.registerCompletionGuard(id, check)` 在 Run 即将正常结束时返回 `{ kind: 'allow' }`、`{ kind: 'wait', reason }` 或 `{ kind: 'continue', reason, input }`；配合在 Run 回调中捕获的 `api.bindCoordinatorWake()`，可在外部异步条件满足时唤醒主控继续推进。
 
+### 根据需求选择插件接口
+
+| 需求 | 接口 | 使用边界 |
+| --- | --- | --- |
+| 添加本地命令 | `[[commands]]` 和 `setupCommands` | 本地 main 空闲时可用。模型和远程客户端无法调用。 |
+| 共享已批准的资源 | `registerRunResource` | 对每个成员单独授权，包括后加入的 Worker。重启后重新检查可用性。 |
+| 运行耗时工具 | `defineIsolatedTool` 和 `registerTool` | 子进程拥有当前用户的系统权限。限制文件或网络访问仍需沙箱。 |
+| 交付文档 | `defineArtifactExchange` | 指定一个接收插件和带版本的内容类型。模型只需传递 ID，正文保存在交付目录。 |
+
+使用前检查 SDK 是否提供相应接口。必需资源不可用时应停止相关操作。涉及写入时，用 `executionKey` 保存持久化回执，恢复时据此核对结果。Host 无法凭中断状态判断写入是否成功。
+
+资源生命周期、取消处理和消息大小限制见 [Mode SDK 示例](https://github.com/Saturn-Universe/Saturn/blob/main/docs/mode-development.md)。
+
 ## 4. 离线沙箱作业与持久化产物
 
 受信任的插件可在 `setup(api)` 中绑定容器镜像内预置的可执行程序（需开启 `tools.process_manager`、主沙箱可写、`network = "none"` 且禁用 target services）：
