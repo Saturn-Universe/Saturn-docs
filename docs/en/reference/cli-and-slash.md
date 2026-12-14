@@ -32,6 +32,22 @@ saturn update          # Check for and install CLI updates
 
 Run `saturn --advanced-help` for `compact RUN` usage, scripting flags (`--json`, `-C`, `--command-id`) and exit codes.
 
+### Manage local Hosts {#local-hosts}
+
+On the `dev` channel, use `saturn --help` to browse commands by group. Set `NO_COLOR` to disable color. Scripts can use `saturn hosts --json` for structured results.
+
+| Command | Purpose |
+| --- | --- |
+| `saturn status` | Inspect the current workspace Host version, Mode and model configuration |
+| `saturn hosts` | List your Hosts on this system with PID, version, workspace and state |
+| `saturn hosts prune` | Preview cleanup without stopping any Host |
+| `saturn hosts prune --yes` | Request shutdown of verifiably idle Hosts older than the CLI with no registered TUI |
+| `saturn hosts stop <PID>` | Ask a specific Host to exit if idle |
+
+Run `saturn hosts` from any directory without `-C`. Check Windows and WSL separately. Listing instances neither starts a Host nor scans archives. Cleanup leaves workspace data intact.
+
+A `Legacy` Host cannot report connected terminals, so batch cleanup skips it. After an upgrade, check the version and workspace, confirm other terminals are finished, and wait for active runs to end before stopping it by PID. Run `saturn` in the project directory to start a new Host. The TUI command `/hosts` accepts the same subcommands and protects the current workspace.
+
 ### Standalone ZIP commands
 
 Use the launcher in the extracted release directory. The npm command `saturn compact RUN` summarizes conversation history. The ZIP command with the same name takes a workspace path and compacts stored data. Stop the workspace Host before maintenance.
@@ -93,6 +109,11 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 | `/team` · `/team [options] <prompt>` | Launch or inspect an agent team |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | Inspect or toggle active Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | Inspect MCP servers, update auth, or manage `.mcp.json` trust |
+| `/hosts` | Inspect and manage Hosts across workspaces (`dev`) |
+| `/queue` | Retrieve, prioritize or remove pending messages (`dev`) |
+| `/tasks` · `/search` | View tasks or search loaded output (`dev`) |
+| `/fork` · `/rewind` | Prepare a draft for a new session from a conversation excerpt (`dev`) |
+| `/diff` · `/checkpoint` · `/undo` | Inspect Git changes, take a checkpoint or review a file restore (`dev`) |
 | `/steer <text>` (or type & press `Enter` while active) | Steer an active run live |
 | `/respond <request-id> <text\|choice\|done\|cancel>` | Answer or cancel a durable operator request (`ask_operator`) |
 | `/btw <question>` | Ask a side question (supports wheel/`Space` paging and `c` to copy) |

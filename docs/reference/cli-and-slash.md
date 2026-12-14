@@ -32,6 +32,22 @@ saturn update          # 检查并安装最新版本
 
 运行 `saturn --advanced-help` 查看 `compact RUN` 用法、脚本参数（`--json`、`-C`、`--command-id`）和退出码。`exec` 和 `submit` 可以在已有选项后加 `--help`，例如 `saturn exec --text-file ./task.md --help`。`saturn mcp add` 中 `--` 后的参数属于 MCP 程序，包含 `--help` 时也会原样传递。
 
+### 管理本地 Host {#local-hosts}
+
+在 `dev` 通道，运行 `saturn --help` 查看分组命令，设置 `NO_COLOR` 可关闭配色。脚本可用 `saturn hosts --json` 获取结构化结果。
+
+| 命令 | 用途 |
+| --- | --- |
+| `saturn status` | 查看当前工作区 Host 的版本、Mode 和模型配置 |
+| `saturn hosts` | 列出本系统当前用户的 Host、PID、版本、工作区和状态 |
+| `saturn hosts prune` | 只预览可清理的旧版 Host |
+| `saturn hosts prune --yes` | 请求低于 CLI 版本、可验证空闲且无已登记 TUI 的 Host 退出 |
+| `saturn hosts stop <PID>` | 请求指定 Host 在空闲时退出 |
+
+从任意目录运行 `saturn hosts` 即可，无需 `-C`。Windows 和 WSL 分别查看。列出实例不会启动 Host，也不会扫描归档。清理只请求进程退出，保留工作区数据。
+
+`Legacy` 表示旧 Host 无法报告连接数，批量清理会跳过它。升级后先检查版本和工作区，确认其他终端不再使用该 Host，等任务结束再按 PID 停止。回到项目目录运行 `saturn` 即可启动新版 Host。TUI 中的 `/hosts` 支持相同的子命令，并保护当前工作区。
+
 ### ZIP 独立发行包命令
 
 以下命令使用解压目录中的启动器。npm CLI 的 `saturn compact RUN` 整理会话上下文，ZIP 启动器的同名命令接收工作区路径并压缩存储。维护前请停止该工作区的 Host。
@@ -91,6 +107,11 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/team` · `/team [options] <prompt>` | 启动多智能体团队或查看团队状态 |
 | `/skill [list\|show\|toggle\|enable\|disable\|add\|remove\|clear]` | 查看或开关当前会话的 Skills |
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | 查看与管理 MCP 服务及工作区信任 |
+| `/hosts` | 查看和管理其他工作区的 Host (`dev`) |
+| `/queue` | 取回、置顶或删除待发消息 (`dev`) |
+| `/tasks` · `/search` | 查看任务或搜索已加载的执行记录 (`dev`) |
+| `/fork` · `/rewind` | 从对话节选准备新会话草稿 (`dev`) |
+| `/diff` · `/checkpoint` · `/undo` | 查看 Git 改动、保存检查点或确认恢复文件 (`dev`) |
 | `/steer <消息>`（或运行中直接输入并按 `Enter`） | 运行中实时纠偏 |
 | `/respond <request-id> <text\|choice\|done\|cancel>` | 回应或取消当前运行的人工请求（`ask_operator`） |
 | `/btw <问题>` | 零污染旁白提问（支持滚轮/空格翻页，按 `c` 复制回答） |

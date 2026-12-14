@@ -2,7 +2,7 @@
 
 Run `saturn` to enter the interactive terminal workbench. The TUI uses incremental history layout and tiered tool summaries designed for long-running sessions and parallel subagent runs.
 
-Press `Ctrl+T` or `Ctrl+O` to switch between timeline summaries and details. Use `Ctrl+B` to toggle the sidebar. On narrow screens, hide it to give code and tool output more room.
+Press `Ctrl+O` to switch between timeline summaries and details. Use `Ctrl+B` to toggle the sidebar. On narrow screens, hide it to give code and tool output more room.
 
 Use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and ↓ to preview a palette. Press Enter to apply it or Esc to restore the previous one. Run `/theme --save` to keep your choice. See [Terminal themes](./themes) for custom colors and per-terminal settings. Set `SATURN_REDUCED_MOTION=1` before launch to turn off animation, including the rotating planet.
 
@@ -14,7 +14,7 @@ Use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and 
 
 ## Leaving the TUI and returning to a task {#returning-to-a-task}
 
-Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. The workspace Host keeps running submitted tasks. While following a task, `Ctrl+C` detaches and `Esc` requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
+Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. The workspace Host keeps running submitted tasks. While following a task, `Ctrl+C` detaches and `Esc` first dismisses an open panel, clears a selection or withdraws pending input. With nothing to dismiss or withdraw, Esc requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
 
 When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`. After a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
@@ -23,6 +23,33 @@ Use `/reconcile` in a paused session to inspect the unresolved operation and ava
 Use `/resume` to open the session picker. Select **加载更早的会话** at the end of the list to see older sessions. While the list or next page is loading, press `Esc` to cancel that request and close the picker.
 
 A configured MCP server that misses its startup deadline is listed as unavailable under `/mcp status`. The other tools remain available.
+
+## Steer a run or queue the next turn
+
+These controls are available in the local TUI on the `dev` channel. Install it with `npm install -g @saturn-universe/cli@dev`. If the workspace still uses an older Host, wait for active tasks to finish before you [check and restart the Host](../reference/cli-and-slash#local-hosts).
+
+Suppose Saturn is fixing a test. Type “Check the failing case first” and press **Enter** to steer the active run. Type “Write a summary of the fix” and press **Tab** to queue it for the next turn. Tab still completes commands when the command palette is open.
+
+- **Edit a queued message.** Press ↑ in an empty composer to retrieve the first message. Use `/queue` to edit, prioritize or remove another entry. The main session terminal advances the queue only after it observes a successful run. Check `/queue` after reattaching.
+- **Withdraw steering.** Press Esc while withdrawal is offered. If you already have a draft, Ctrl+R retrieves the withdrawn text. Once the run records the message, you can no longer withdraw it. Check the session before resending if delivery is uncertain.
+- **Work during recovery.** While the index rebuilds, you can type and press Enter. The terminal holds your input until history verification finishes. Press Esc to take it back. Preview excerpts can omit newer messages. Check the restored session for the full history.
+
+The Host stores up to 64 queued messages per session, totaling at most 256 KiB. Keep secrets out of the queue. Drafts and input history stay in the current terminal.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+P / Ctrl+R | Find a command / search input history |
+| Ctrl+S / Ctrl+G | Stash or swap a draft / open an external editor |
+| Ctrl+T / Ctrl+F | View tasks and pending messages / search loaded output |
+| Ctrl+Z / Ctrl+O | Undo a composer edit / toggle timeline details |
+
+### Continue from history or restore files
+
+Use `/fork` to start from the current session or `/rewind` to choose a point in history. Both prepare an editable excerpt for a new session and preserve the original session and files. Review the excerpt before sending.
+
+Use `/diff` to inspect Git changes. To restore edits, run `/checkpoint` before starting the task, then use `/undo` to review and confirm the file list after it finishes. The checkpoint lives in the current terminal and covers tracked plain text files up to 1 MiB each and 32 MiB total.
+
+**Restoring a file can overwrite edits you made during the task.** Saturn skips files modified again after the task ended. It leaves new files, deleted paths, branches and the Git index alone.
 
 ## Configuring a model in the TUI
 
@@ -52,7 +79,7 @@ The same keys work in Kitty. The arrow keys move the highlight and preserve the 
   - `/export [path]`: export the full session as JSONL;
   - The composer supports `Shift+Enter` and `Ctrl+J` for newlines, wheel scrolling, and drag-selection copy.
 - **Live Intervention & Observability**
-  - **Type and press `Enter` while a run is active** (or run `/steer <message>`): queue or inject live steering without cancelling the run;
+  - **Type and press `Enter` while a run is active** (or run `/steer <message>`): steer the current run;
   - `/cancel`: cancel the active run immediately even while following output;
   - `/respond <request-id> <text <answer>|choice <option-id>|done|cancel>`: answer or cancel durable operator requests created via `ask_operator`;
   - `/btw <question>`: ask a side question without polluting shared history (supports mouse wheel/`Space` paging and `c` or `Ctrl+Y` to copy the answer);
