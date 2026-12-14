@@ -14,7 +14,7 @@ Use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and 
 
 ## Leaving the TUI and returning to a task {#returning-to-a-task}
 
-Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. By default, the workspace Host keeps running submitted tasks. You can change the [Host exit policy](../reference/configuration#host-exit). While following a task, `Ctrl+C` detaches and `Esc` first dismisses an open panel, clears a selection or withdraws pending input. With nothing to dismiss or withdraw, Esc requests an interruption. Use `/attach [runId]` to reattach, or reopen the original session.
+Enter `/exit` to leave the TUI. When idle with an empty composer, you can also press `Ctrl+C` twice. By default, the workspace Host keeps running submitted tasks. You can change the [Host exit policy](../reference/configuration#host-exit). While following a task, `Ctrl+C` detaches and `Esc` first dismisses an open panel, clears a selection or withdraws pending input. In the local `dev` build, Esc returns from a worker to main first. In main, with an empty composer and nothing left to withdraw, Esc asks for confirmation before stopping the whole Run. Use `/attach [runId]` to reattach, or reopen the original session.
 
 When a task is paused or an unconfirmed submission is pending, typing `continue` routes to `/resume`. After a normally completed run, `continue` submits as a regular prompt. When a tool may already have changed something, Saturn offers a review of that operation before continuing.
 
@@ -40,14 +40,24 @@ The Host stores up to 64 queued messages per session, totaling at most 256 KiB. 
 | --- | --- |
 | Ctrl+P / Ctrl+R | Find a command / search input history |
 | Ctrl+S / Ctrl+G | Stash or swap a draft / open an external editor |
-| Ctrl+T / Ctrl+F | View tasks and pending messages / search loaded output |
+| Ctrl+F | Search loaded output and press Enter to inspect one entry |
 | Ctrl+Z / Ctrl+O | Undo a composer edit / toggle timeline details |
+
+### Follow work in the sidebar
+
+Click an agent to view its timeline. Esc returns to main. Each agent keeps its own draft in this terminal. Scroll over agents or changed files independently. The range in each heading shows which rows are visible. Click Board ↗ to open the board.
+
+Press → with an empty composer to enter the sidebar. Tab switches between agents and files. Use ↑ ↓ to select, Home or End to jump, and Enter to open. Click a section heading or press / inside a list to filter it. Esc clears the filter, then leaves the list. On narrow terminals, Ctrl+B opens a temporary sidebar.
+
+`/search`, `/usage`, `/rewind` and `/diff` open in the timeline area. Press Esc to return. Use `/usage` to compare request counts, input and output by agent. Input includes cached tokens. Requests with missing usage are marked separately.
 
 ### Continue from history or restore files
 
 Use `/fork` to start from the current session or `/rewind` to choose a point in history. Both prepare an editable excerpt for a new session and preserve the original session and files. Review the excerpt before sending.
 
-Use `/diff` to inspect Git changes. To restore edits, run `/checkpoint` before starting the task, then use `/undo` to review and confirm the file list after it finishes. The checkpoint lives in the current terminal and covers tracked plain text files up to 1 MiB each and 32 MiB total.
+Use `/diff` to inspect Git changes and ← → to switch files. Untracked files appear by name only. Default and Coding show changed files in the sidebar. Other Modes can opt in with `diff_sidebar = true` in the Mode table. Set `SATURN_DIFF_SIDEBAR=0` or `1` before launch to override the Mode. Timeline edit summaries and manual `/diff` review remain available with the file list hidden.
+
+To restore edits, run `/checkpoint` before starting the task, then use `/undo` to review and confirm the file list after it finishes. The checkpoint lives in the current terminal and covers tracked plain text files up to 1 MiB each and 32 MiB total.
 
 **Restoring a file can overwrite edits you made during the task.** Saturn skips files modified again after the task ended. It leaves new files, deleted paths, branches and the Git index alone.
 

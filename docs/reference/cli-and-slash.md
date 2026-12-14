@@ -109,14 +109,14 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 | `/mcp [list\|status\|trust\|untrust\|show\|auth]` | 查看与管理 MCP 服务及工作区信任 |
 | `/hosts` | 查看和管理其他工作区的 Host (`dev`) |
 | `/queue` | 取回、置顶或删除待发消息 (`dev`) |
-| `/tasks` · `/search` | 查看任务或搜索已加载的执行记录 (`dev`) |
+| `/search` | 搜索已加载的执行记录 (`dev`) |
 | `/fork` · `/rewind` | 从对话节选准备新会话草稿 (`dev`) |
 | `/diff` · `/checkpoint` · `/undo` | 查看 Git 改动、保存检查点或确认恢复文件 (`dev`) |
 | `/steer <消息>`（或运行中直接输入并按 `Enter`） | 运行中实时纠偏 |
 | `/respond <request-id> <text\|choice\|done\|cancel>` | 回应或取消当前运行的人工请求（`ask_operator`） |
 | `/btw <问题>` | 零污染旁白提问（支持滚轮/空格翻页，按 `c` 复制回答） |
 | `/board` | 显示当前 Mode 插件提供的 Web 看板地址 |
-| `/usage` | 查看上次完成请求的 CTX、有效输入上限、上次输入估算、自动压缩触发线、最近一次压缩及费用 |
+| `/usage` | 查看各 Agent 的请求和 Token 用量、上次完成请求的 CTX、有效输入上限、上次输入估算、自动压缩触发线、最近一次压缩及费用 |
 | `/compact [RUN] [--through-turn ID] [--summary TEXT]` | 手动整理较早的对话。省略摘要时由模型生成。没有可压缩历史时显示提示 |
 | `/export [path]` | 导出完整会话为 JSONL。目标已存在时保留原文件并提示换名 |
 | `/config [show\|check\|init]` | 查看、校验或初始化用户配置 |

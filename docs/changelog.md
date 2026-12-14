@@ -8,6 +8,23 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.4
+
+2026-12-14 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.4) · [与 v0.1.5-dev.3 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.3..v0.1.5-dev.4) · [#208](https://github.com/Saturn-Universe/Saturn/pull/208) · [#211](https://github.com/Saturn-Universe/Saturn/pull/211)
+
+使用 `npm install -g @saturn-universe/cli@0.1.5-dev.4` 安装此预览版。npm `latest` 保持在 `0.1.5-dev.1`。
+
+### 终端交互
+
+- 智能体和变更文件可以分别滚动、展开和筛选。点击智能体直接查看时间线，按 Esc 回到 main。各自的输入草稿保留在当前终端。空输入框请求停止整个 Run 时需要确认。
+- `/search`、`/usage`、`/rewind` 和 `/diff` 在时间线区域打开。`/usage` 按 Agent 汇总请求数和 Token 用量。`/rewind` 确认后在新会话中准备对话节选，原会话和文件保持不变。
+- 默认和 Coding 模式在侧栏显示 Git 变更。其他 Mode 可用 `diff_sidebar` 开启，时间线的编辑摘要和手动 `/diff` 仍然可用。移除 `/tasks`，待发消息由 `/queue` 管理。
+- 修复部分终端按方向键时向斜杠命令输入框插入 `9A`、`9B` 的问题。感谢 [@sai-7i 的反馈](https://github.com/Saturn-Universe/Saturn/pull/167#issuecomment-7701333755)。
+
+### Host 和模型输入
+
+- 切换智能体时取消过期的导航请求，减少重复传给模型的上下文。连接恢复时显示新事件和待审批数量。
+
 ## v0.1.5-dev.3
 
 2026-12-14 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.3) · [与 v0.1.5-dev.2 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.2..v0.1.5-dev.3) · [#205](https://github.com/Saturn-Universe/Saturn/pull/205)
