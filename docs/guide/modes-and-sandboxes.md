@@ -7,6 +7,12 @@ Saturn 核心内置 `default@1` 用于通用开发；领域工作流以独立的
 - **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)**（`ctf@1`）：从核心迁出的安全竞赛扩展包，提供 3D 实时看板、按题归集记录与证据、CTFd / GZCTF / CTF Plus 平台联动以及与 `knowledge-wiki` 的自动脱敏沉淀闭环；使用 Docker 并为每个 worker 分配独立容器。
 - **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)**（`wiki-build@1` / `wiki-query@1` / `wiki-verify@1` / `wiki-dream@1`）：用原始资料构建本地知识库，支持双阶段审核与定期自整理，并能从查询结果追溯到原始来源。
 
+### 让两个项目共用一个 Wiki
+
+安装[支持本地命令的 Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)。在本地 main 空闲时输入 `/wiki status` 查看当前库。如果第一个项目使用本地 Wiki，输入 `/wiki import research` 并确认复制，原库会保留。打开第二个项目，输入 `/wiki use research`。发布前，在两个项目里分别用 `/wiki status` 确认它们指向同一目录。
+
+只想传一份文档时，可以把兼容导出工具返回的交付 ID 交给同一 Saturn 用户目录下的 Wiki Build。接收插件会校验内容，重复导入同一份文档会复用已有文件。交付 ID 有效期有限，请保留原件。
+
 ### 安装、校验与切换
 
 ```bash
