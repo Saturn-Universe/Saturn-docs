@@ -8,6 +8,24 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.3
+
+2026-12-14 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.3) · [与 v0.1.5-dev.2 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.2..v0.1.5-dev.3) · [#205](https://github.com/Saturn-Universe/Saturn/pull/205)
+
+使用 `npm install -g @saturn-universe/cli@0.1.5-dev.3` 安装此预览版。npm `latest` 保持在 `0.1.5-dev.1`。
+
+### 终端交互
+
+- 任务运行时，按 Enter 补充当前要求，按 Tab 将消息留给下一轮。用 `/queue` 取回、置顶或删除待发消息。Esc 优先撤回仍可取消的输入。已有草稿时，用 Ctrl+R 找回撤回的文本。
+- Ctrl+P 查找命令，Ctrl+T 打开任务列表，Ctrl+F 搜索已加载的执行记录。用 `/fork` 或 `/rewind` 从对话节选准备新会话草稿。
+- `/checkpoint` 和 `/undo` 支持在同一终端内预览并恢复已跟踪的文本文件。任务期间的手动编辑也可能被覆盖，确认前请核对清单。
+
+### Host 管理与大型工作区
+
+- `saturn hosts` 和 `/hosts` 跨工作区列出本地实例。`saturn hosts prune` 默认只预览，加 `--yes` 才请求空闲旧版退出。批量清理跳过无法报告终端连接的 Legacy 实例。
+- CLI 帮助页根据终端宽度调整列数，状态与列表输出沿用 TUI 配色。
+- 归档恢复按需解码历史记录，限制查询解码使用的缓冲区。索引重建期间可以先输入，Host 完成历史校验后才提交。
+
 ## v0.1.5-dev.2
 
 2026-12-13 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.2) · [与 v0.1.5-dev.1 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.1..v0.1.5-dev.2)

@@ -8,6 +8,24 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.3
+
+2026-12-14 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.3) · [Compare with v0.1.5-dev.2](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.2..v0.1.5-dev.3) · [#205](https://github.com/Saturn-Universe/Saturn/pull/205)
+
+Install this preview with `npm install -g @saturn-universe/cli@0.1.5-dev.3`. The npm `latest` tag stays on `0.1.5-dev.1`.
+
+### Terminal workflows
+
+- During a run, Enter steers the active task and Tab queues a message for the next turn. Use `/queue` to retrieve, prioritize or remove pending messages. Esc withdraws eligible input first. If you already have a draft, Ctrl+R retrieves the withdrawn text.
+- Ctrl+P finds commands, Ctrl+T opens the task list and Ctrl+F searches loaded output. Use `/fork` or `/rewind` to prepare a draft for a new session from a conversation excerpt.
+- Use `/checkpoint` and `/undo` in the same terminal to review and restore tracked text files. Review the list carefully because this can overwrite manual edits made during the task.
+
+### Hosts and large workspaces
+
+- `saturn hosts` and `/hosts` list local instances across workspaces. `saturn hosts prune` previews cleanup. Add `--yes` to ask idle older Hosts to exit. Batch cleanup skips Legacy Hosts that cannot report terminal connections.
+- CLI help adapts to terminal width. Status and list views use the TUI color palette.
+- Archive recovery decodes records on demand and bounds the buffer used for query decoding. The terminal accepts input during index rebuilds and waits for history verification before submitting it.
+
 ## v0.1.5-dev.2
 
 2026-12-13 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.2) · [Compare with v0.1.5-dev.1](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.1..v0.1.5-dev.2)
