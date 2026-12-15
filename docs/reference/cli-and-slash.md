@@ -103,7 +103,7 @@ saturn artifacts recover COPY_ID --file reports/summary.md --to recovered
 | 修复失败原因后重新收集 | `saturn artifacts retry COPY_ID` |
 | 单独保存指定文件，保留清理保护 | `saturn artifacts save COPY_ID --file reports/summary.md` |
 | 预览永久丢弃 | `saturn artifacts discard COPY_ID`，确认原件已另存后再追加 `--confirm COPY_ID` |
-| 就地升级旧成果文件名 | `saturn artifacts upgrade`。保留内容和 ID，支持中断后重试。旧版无法识别新文件名，请先统一读写端版本 |
+| 就地升级旧成果文件名 | `saturn artifacts upgrade`。保留内容和 ID，支持中断后重试。回退前请用新版 CLI 运行 `saturn artifacts upgrade --legacy`，让旧版能识别文件 |
 
 输入 `/permissions` 检查当前执行位置和审批设置。`saturn permissions set read-only` 限为只读，`auto` 支持按文件授权，`full` 保留底层权限限制。启用后 Host 命令仍需单独审批。切换配置会撤销旧授权。
 

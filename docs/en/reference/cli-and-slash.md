@@ -105,7 +105,7 @@ Use `--run RUN_ID` and `--member MEMBER_ID` to disambiguate filenames. Recovery 
 | Retry after fixing the cause | `saturn artifacts retry COPY_ID` |
 | Save a file without releasing the hold | `saturn artifacts save COPY_ID --file reports/summary.md` |
 | Preview permanent removal | `saturn artifacts discard COPY_ID`. Add `--confirm COPY_ID` only after independently verifying the files |
-| Upgrade existing receipt names in place | `saturn artifacts upgrade`. IDs and bytes stay unchanged. Retry after interruption. Upgrade all readers first as older builds cannot read the new names |
+| Upgrade existing receipt names in place | `saturn artifacts upgrade`. IDs and bytes stay unchanged. Retry after interruption. Before rolling back run `saturn artifacts upgrade --legacy` with the newer CLI so older readers can find the receipts |
 
 Use `/permissions` to inspect the execution location and approval settings. Set the local ceiling with `saturn permissions set read-only`, `auto` or `full`. Host commands still need separate approval. Changing the profile revokes previous grants.
 
