@@ -8,6 +8,22 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.9
+
+2026-12-16 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.9) · [与 v0.1.5-dev.8 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.8...v0.1.5-dev.9) · [#255](https://github.com/Saturn-Universe/Saturn/pull/255)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.9
+```
+
+### 重新打开大型工作区
+
+Saturn 可以分段读取大型旧版 SQLite 检查点，校验内容后再恢复会话。遇到无法直接读取的布局时，会从已提交的事件重放。无需手动转换数据库。很长的历史消息会在首次访问时加载，第一次打开这类消息可能稍慢。
+
+### 多代理运行与重试
+
+大型工作区只保存相对基础检查点的变化。小内存设备会分段编码这些变化，减少后台保存与多代理任务同时占用的内存。Host 重启后重试模型请求时，会保留原请求使用的背景上下文。
+
 ## v0.1.5-dev.8
 
 2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.8) · [与 v0.1.5-dev.7 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.7...v0.1.5-dev.8) · [Default 2.0](https://github.com/Saturn-Universe/Saturn/issues/240)
