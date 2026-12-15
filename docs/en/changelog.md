@@ -8,6 +8,28 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.7
+
+2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.7) · [Compare with v0.1.5-dev.6](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.6...v0.1.5-dev.7) · [#239](https://github.com/Saturn-Universe/Saturn/pull/239)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.7
+```
+
+### Recover files after an interruption
+
+Open `/artifacts` in the main session to see saved results. If delivery failed, wait for writers to stop and run `saturn artifacts inventory --session SESSION_ID --details` to find retained working copies. Use `saturn artifacts recover COPY_ID --file reports/summary.md --to recovered` to copy a file into a new directory. Summaries cannot restore missing originals.
+
+### Control file access
+
+Check execution and approval settings with `/permissions`. Grant edits to one file for a Run, session or workspace. Inspect grants with `saturn permissions list` and revoke future access with `saturn permissions revoke GRANT_ID`. Windows native isolation remains opt-in with limited Git and Python compatibility. The Board runtime API is available. External Mode interfaces do not yet expose it.
+
+### Upgrade or roll back an existing workspace
+
+New receipt names speed up lookups for sessions with no results. Older receipts remain readable. To apply the same optimization to them, stop the workspace Host and run `saturn artifacts upgrade`. The operation preserves bytes and IDs and can resume after an interruption. Before downgrading, stop the Host and run `saturn artifacts upgrade --legacy` with the newer CLI.
+
+[Recovery and permission commands](./reference/cli-and-slash)
+
 ## v0.1.5-dev.6
 
 2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.6) · [Compare with v0.1.5-dev.5](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.5...v0.1.5-dev.6) · [#238](https://github.com/Saturn-Universe/Saturn/pull/238)
