@@ -6,6 +6,12 @@ Press `Ctrl+O` to switch between timeline summaries and details. Use `Ctrl+B` to
 
 Use `/theme` to toggle light and dark. Open `/theme list` and move with ↑ and ↓ to preview a palette. Press Enter to apply it or Esc to restore the previous one. Run `/theme --save` to keep your choice. See [Terminal themes](./themes) for custom colors and per-terminal settings. Set `SATURN_REDUCED_MOTION=1` before launch to turn off animation, including the rotating planet.
 
+## Review before making changes
+
+In the development preview, try asking the built-in Default Mode to “Review the test configuration and list likely causes with evidence. Read only.” Once you have reviewed the findings, ask it to “Fix only the first issue and run relevant tests. Do not install dependencies.” To narrow the scope mid-task, say “Stop editing and explain the cause only.” Earlier writes remain in place.
+
+Default reassesses repeated failures and stops retrying when it has no new evidence. An unfinished checklist alone does not trigger another turn. Press `Ctrl+O` to inspect the checks that actually ran. Use tool permissions or a sandbox to enforce write restrictions.
+
 <SaturnDiagram
   name="saturn-execution-flow"
   alt="Saturn Run Execution and Collaboration Flowchart"

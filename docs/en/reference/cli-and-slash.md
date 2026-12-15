@@ -87,6 +87,19 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 
 `exec` streams progress as the task runs and exits with code `4` if the completion gate stops the run (`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`). The workspace Host keeps running after the task finishes. Once the workspace is idle, use `saturn shutdown` to stop it.
 
+In the development preview, read the last `type: "result"` record from `--json`. Use `result.status` for the Run lifecycle and the optional `result.deliveryOutcome` for the work delivered. Older records and cancelled Runs may omit this field.
+
+| Outcome | How to respond |
+| --- | --- |
+| `completed` | The request finished. Consult tool records to see which tests ran. |
+| `partial` | Files changed and a check failed. Keep the changes for inspection and review the failure. |
+| `unverified` | A check is missing or its result is inconclusive. Verify the changes before using them. |
+| `needs_input` | Check the pause reason and resolve pending approvals or uncertain operations. |
+| `blocked` | Resolve the permission issue or repeated failure before retrying. |
+| `failed` | Inspect the error code and diagnostics. |
+
+For example, an edit followed by a failed test produces `status: "failed"` and `deliveryOutcome: "partial"`. Keep checking the exit code in CI.
+
 ## Recover working files and review access (development preview)
 
 These commands require v0.1.5-dev.7 or later.

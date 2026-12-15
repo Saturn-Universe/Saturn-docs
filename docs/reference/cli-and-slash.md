@@ -85,6 +85,19 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 
 `exec` 会持续输出任务进度；当完成门禁校验失败（`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`）时退出码为 `4`。任务结束后，工作区 Host 继续运行。工作区空闲时可运行 `saturn shutdown` 关闭它。
 
+在开发预览版中，读取 `--json` 输出的最后一条 `type: "result"`，用 `result.status` 判断运行状态，用可选的 `result.deliveryOutcome` 判断交付情况。旧记录和已取消的任务可能没有这个字段。
+
+| 交付情况 | 如何处理 |
+| --- | --- |
+| `completed` | 本次请求已完成。是否执行了测试请查看工具记录。 |
+| `partial` | 文件已修改，检查未通过。保留现场并查看失败输出。 |
+| `unverified` | 缺少可确认的检查结果。补跑检查后再使用改动。 |
+| `needs_input` | 查看暂停原因，处理审批或待核对的操作。 |
+| `blocked` | 先解决权限或重复失败等阻碍，再决定是否重试。 |
+| `failed` | 检查错误码和诊断信息。 |
+
+例如，修改成功后测试失败会返回 `status: "failed"` 和 `deliveryOutcome: "partial"`。CI 仍应检查退出码。
+
 ## 找回工作副本和管理权限（开发预览）
 
 以下命令需要 v0.1.5-dev.7 或更高版本。

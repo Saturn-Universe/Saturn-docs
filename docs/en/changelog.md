@@ -8,6 +8,28 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.8
+
+2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.8) · [Compare with v0.1.5-dev.7](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.7...v0.1.5-dev.8) · [Default 2.0](https://github.com/Saturn-Universe/Saturn/issues/240)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.8
+```
+
+### Control task scope and check the result
+
+Built-in Default follows the requested scope for questions, reviews, plans and edits. A finished answer no longer triggers an extra model review or another turn just because checklist items remain open. With no new evidence, Default reassesses after two equivalent failures and stops after three. Existing Runs retain their original policy.
+
+The result from `saturn exec --json` now includes an optional [`deliveryOutcome`](./reference/cli-and-slash). For example, an edit followed by a failed test reports `partial`. The Run still has status `failed` and the command exits with code `4`.
+
+### Work in parallel and restore history
+
+Independent Host Workers can run commands concurrently in separate Session assets subdirectories. Conflicting writes still queue. Working directories do not provide OS isolation. Saturn decodes large legacy JSON checkpoints in batches without a manual conversion or an extra persistent cache.
+
+### Configure models and teams
+
+Subscription presets now include OpenKodo, Command Code and OpenDesign. Ask the local main agent about Saturn commands, available Modes or current team concurrency. Changes to the team default or maximum require local approval. Restart the Host after active tasks finish to load the saved settings.
+
 ## v0.1.5-dev.7
 
 2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.7) · [Compare with v0.1.5-dev.6](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.6...v0.1.5-dev.7) · [#239](https://github.com/Saturn-Universe/Saturn/pull/239)

@@ -8,6 +8,28 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.8
+
+2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.8) · [与 v0.1.5-dev.7 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.7...v0.1.5-dev.8) · [Default 2.0](https://github.com/Saturn-Universe/Saturn/issues/240)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.8
+```
+
+### 控制任务范围并核对结果
+
+内置 Default 会按提问、审查、计划或明确修改的要求工作。普通回答结束后不再额外调用模型做完成审查，也不会因为待办未勾选就自动续跑。遇到相同失败且没有新证据时，第二次后重新评估，第三次后停止。已有 Run 保留原有策略。
+
+`saturn exec --json` 的结果增加了可选字段 [`deliveryOutcome`](./reference/cli-and-slash)。例如，文件已修改但测试失败时，交付结果是 `partial`，Run 状态仍是 `failed`，退出码为 `4`。
+
+### 并行工作与恢复历史
+
+独立 Host Worker 可以在不同的会话成果子目录中并行执行命令。冲突写入仍会排队，工作目录划分不提供操作系统级隔离。恢复大型旧版 JSON 检查点时分批解压和解析，无需手动转换或保留额外缓存。
+
+### 配置模型与团队
+
+新增 OpenKodo、Command Code 和 OpenDesign 订阅预设。可以向本地主代理询问 Saturn 用法、可用 Mode 和当前并发配置。调整团队默认并发或上限前需要本地审批，保存后待任务结束并重启 Host 生效。
+
 ## v0.1.5-dev.7
 
 2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.7) · [与 v0.1.5-dev.6 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.6...v0.1.5-dev.7) · [#239](https://github.com/Saturn-Universe/Saturn/pull/239)
