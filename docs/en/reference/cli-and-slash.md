@@ -87,6 +87,38 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 
 `exec` streams progress as the task runs and exits with code `4` if the completion gate stops the run (`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`). The workspace Host keeps running after the task finishes. Once the workspace is idle, use `saturn shutdown` to stop it.
 
+## Recover working files and review access (development preview)
+
+These commands require a development build. For dev.6 use the table above.
+
+Open `/artifacts` in the main session. A working copy ID differs from a saved receipt ID. If a result is missing, wait for writers to stop, then run these commands from the project.
+
+```bash
+saturn artifacts inventory --session SESSION_ID --details
+saturn artifacts recover COPY_ID --file reports/summary.md --to recovered
+```
+
+Use `--run RUN_ID` and `--member MEMBER_ID` to disambiguate filenames. Recovery copies the file into a new directory and leaves the original intact. Stop the workspace Host before maintaining a known, stopped copy.
+
+| Operation | Command |
+| --- | --- |
+| Retry after fixing the cause | `saturn artifacts retry COPY_ID` |
+| Save a file without releasing the hold | `saturn artifacts save COPY_ID --file reports/summary.md` |
+| Preview permanent removal | `saturn artifacts discard COPY_ID`. Add `--confirm COPY_ID` only after independently verifying the files |
+| Upgrade existing receipt names in place | `saturn artifacts upgrade`. IDs and bytes stay unchanged. Retry after interruption. Upgrade all readers first as older builds cannot read the new names |
+
+Use `/permissions` to inspect the execution location and approval settings. Set the local ceiling with `saturn permissions set read-only`, `auto` or `full`. Host commands still need separate approval. Changing the profile revokes previous grants.
+
+```bash
+saturn permissions set auto
+saturn permissions grant session SESSION_ID default@1 edit_file reports/summary.md sandbox "Review the report"
+saturn permissions list
+saturn permissions revoke GRANT_ID
+saturn permissions audit
+```
+
+Use the existing approval prompt for one operation. Auto grants are limited to the main agent, Mode, execution location and a single file, for `edit_file` or `write_file` only. Other scopes are `run RUN_ID` and `workspace .`. A `host` grant can affect real project files. Revocation takes effect on subsequent calls.
+
 ## TUI Slash Commands
 
 | Command | Action |

@@ -85,6 +85,38 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 
 `exec` 会持续输出任务进度；当完成门禁校验失败（`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`）时退出码为 `4`。任务结束后，工作区 Host 继续运行。工作区空闲时可运行 `saturn shutdown` 关闭它。
 
+## 找回工作副本和管理权限（开发分支预览）
+
+下面的命令需要开发分支构建。已发布的 dev.6 使用上面的命令表。
+
+在主会话输入 `/artifacts` 查看成果。工作副本和已保存成果使用不同的 ID。如果成果缺失，先停止写入，在项目目录运行以下命令。
+
+```bash
+saturn artifacts inventory --session SESSION_ID --details
+saturn artifacts recover COPY_ID --file reports/summary.md --to recovered
+```
+
+目录或索引损坏时，不要把会话摘要当作原件。用 `--run RUN_ID` 和 `--member MEMBER_ID` 区分同名文件。取回操作只写入新目录，保留原副本。关闭工作区 Host 后，以下操作可用于已停止、归属明确的副本。
+
+| 操作 | 命令 |
+| --- | --- |
+| 修复失败原因后重新收集 | `saturn artifacts retry COPY_ID` |
+| 单独保存指定文件，保留清理保护 | `saturn artifacts save COPY_ID --file reports/summary.md` |
+| 预览永久丢弃 | `saturn artifacts discard COPY_ID`，确认原件已另存后再追加 `--confirm COPY_ID` |
+| 就地升级旧成果文件名 | `saturn artifacts upgrade`。保留内容和 ID，支持中断后重试。旧版无法识别新文件名，请先统一读写端版本 |
+
+输入 `/permissions` 检查当前执行位置和审批设置。`saturn permissions set read-only` 限为只读，`auto` 支持按文件授权，`full` 保留底层权限限制。启用后 Host 命令仍需单独审批。切换配置会撤销旧授权。
+
+```bash
+saturn permissions set auto
+saturn permissions grant session SESSION_ID default@1 edit_file reports/summary.md sandbox "校对报告"
+saturn permissions list
+saturn permissions revoke GRANT_ID
+saturn permissions audit
+```
+
+单次授权使用已有审批提示。可重复使用的授权限定 main、Mode、执行位置和单个文件，仅支持 `edit_file` 或 `write_file`。还可用 `run RUN_ID` 或 `workspace .`。选择 `host` 时可能直接修改项目原件。撤销对后续调用生效。
+
 ## TUI 斜杠命令
 
 | 命令 | 作用 |
