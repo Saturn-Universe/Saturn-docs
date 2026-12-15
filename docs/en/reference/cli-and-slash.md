@@ -21,7 +21,8 @@ saturn update          # Check for and install CLI updates
 | `saturn mode` | `list` · `show <name\|ref>` · `create <name>` · `check [path]` · `install <dir\|git\|github:...>` · `remove <name>` (`rm`) | Create, inspect, validate, and manage local/Git Mode Bundle v1 packages (`--json` supported across all actions) |
 | `saturn skill` | `list` · `show <name>` · `check [path]` · `add <path\|git\|github:...>` · `remove <name>` | Manage, inspect, and validate user and project Agent Skills |
 | `saturn mcp` | `list` · `get` · `test` · `tools` · `add` · `add-json` · `auth` · `remove` · `trust` · `untrust` | Manage MCP servers, test connectivity, list tools, and control `.mcp.json` trust |
-| `saturn sandbox` | `list` · `clean [--all\|--older-than <hours>]` | Inspect and clean container sandboxes and disk usage |
+| `saturn sandbox` | `doctor` · `list` · `clean [--all\|--older-than <hours>]` | Check native isolation and manage containers |
+| `saturn artifacts` | `list [--session ID]` · `verify <id>` · `export <id> --to DIR` · `usage` · `inventory` | Find working copies, verify saved content and export to a new directory |
 | `saturn serve` | `[--bind HOST:PORT] [--tls-cert FILE --tls-key FILE] [--host-identity UID\|SID]` | Publish a remote collaboration gateway for the workspace |
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | Manage remote members, devices, scoped grants, and audit logs |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "text"` | Send targeted steering to a remote run from the shell |

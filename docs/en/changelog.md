@@ -8,6 +8,22 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.6
+
+2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.6) · [Compare with v0.1.5-dev.5](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.5...v0.1.5-dev.6) · [#238](https://github.com/Saturn-Universe/Saturn/pull/238)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.6
+```
+
+### Keep files after a Run
+
+- Check saved files with `saturn artifacts list`, verify their bytes and export to a new directory. Unverified output keeps its working copy even after cancellation or a restart.
+- Try [native offline workspaces](./guide/modes-and-sandboxes) on Windows or Linux/WSL with `saturn sandbox doctor`. Existing Modes retain their backend. Native changes stay in the isolated copy until you export them.
+- File errors distinguish missing container paths from denied access. Invalid team arguments no longer masquerade as permission failures.
+
+The [CTF Mode archive fix](https://github.com/Saturn-Universe/ctf-mode/pull/5) and [Knowledge Wiki import guard](https://github.com/Saturn-Universe/knowledge-wiki/pull/6) ship separately. Update those Modes to use historical sessions and reject empty documents.
+
 ## v0.1.5-dev.5
 
 2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.5) · [Compare with v0.1.5-dev.4](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.4...v0.1.5-dev.5) · [#213](https://github.com/Saturn-Universe/Saturn/pull/213) · [#227](https://github.com/Saturn-Universe/Saturn/pull/227) · [#228](https://github.com/Saturn-Universe/Saturn/pull/228) · [#229](https://github.com/Saturn-Universe/Saturn/pull/229)

@@ -32,9 +32,40 @@ saturn mode remove knowledge-wiki
 
 在会话中可用 `/mode <名称>` 热切换（例如建库完成后切到 `/mode wiki-query@1`）。每个活跃 Mode 运行在独立的 Cordis Scope 中；切换到新 Mode 后，旧 Mode 独占工具的历史调用会在模型请求中自动投影为可读历史文本，同时完整保留在 SQLite 日志中。
 
+## 离线原生沙箱（预览）
+
+想让 Saturn 离线整理一份 CSV，可以先运行 `saturn sandbox doctor`。它会在临时目录里验证隔离是否可用，无需模型或 Docker。Windows x64 使用 AppContainer。Linux 和 WSL 2 需要支持 `--disable-userns` 的非 setuid Bubblewrap，并允许非特权用户命名空间。请分别在实际使用的环境里自检。如果自检失败，保留原有 Mode 或改用可用的容器后端。
+
+在配置文件中添加以下设置，已有同名配置段时直接修改。选择一个测试目录，用新的 Host 打开。
+
+```toml
+[modes."default@1".sandbox]
+backend = "native"
+scope = "per_run_and_worker"
+network = "none"
+```
+
+每个 Agent 在独立副本里工作，修改不会自动写回原项目。文件路径优先使用相对路径。Windows PowerShell 从 `Saturn:\` 启动，Linux 使用 `/workspace`。子代理不能扩大父级授权的目录范围。原生沙箱不隔离 Host 插件和 MCP 服务。请将敏感数据移出输入目录，预览期间使用可信测试项目。
+
+已有 Mode 保留原配置。选择 `backend = "auto"` 时，镜像、容器挂载或容器网络等需求会选择 Docker，离线副本使用原生后端。选定的后端不可用时任务会停止，两种配置均禁止回退到 Host 执行。
+
+## 取回任务成果
+
+任务完成、失败或取消后，在原工作区查看保存清单。使用完整的成果 ID，导出到一个尚不存在的目录。
+
+```bash
+saturn artifacts list
+saturn artifacts verify <id>
+saturn artifacts export <id> --to recovered
+```
+
+原生副本收集新增和修改过的普通文件。默认情况下，使用 `ttl` 或 `on_success` 的可写容器收集文件变更及 `deliverables/` 的内容，其他可写容器收集 `deliverables/`。如果在沙箱配置段设置 `outputs = ["reports", "exports"]`，容器只收集这些顶层目录。原生模式会在文件变更之外额外收集声明目录。
+
+Saturn 会回读保存的字节并校验 SHA-256。没有收到收据时，用 `saturn artifacts inventory` 定位工作副本。待确认的成果会阻止清理，包括 `sandbox clean --all`。手动取回文件前请等待相关进程停止。目录存在不代表历史文件仍在，删除记录、链接和空目录也不在交付范围内。重要原件请单独备份。
+
 ## 容器沙箱与隔离机制
 
-当 Mode 配置了 `[modes."<ref>".sandbox]` 时，工具执行会进入宿主机托管的容器沙箱层。
+Mode 需要容器镜像或容器网络时，可选用 Docker、gVisor 或 Sysbox。
 
 <SaturnDiagram
   name="saturn-sandbox-network"
@@ -70,7 +101,7 @@ saturn mode remove knowledge-wiki
 ```bash
 saturn sandbox list
 saturn sandbox clean --older-than 24
-saturn sandbox clean --all
+saturn sandbox clean --all --dry-run
 ```
 
 在配置中可通过 `[modes."<ref>".sandbox.retention]` 控制保留策略（`always` / `on_success` / `ttl`）。
