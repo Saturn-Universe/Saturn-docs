@@ -8,6 +8,22 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.9
+
+2026-12-16 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.9) · [Compare with v0.1.5-dev.8](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.8...v0.1.5-dev.9) · [#255](https://github.com/Saturn-Universe/Saturn/pull/255)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.9
+```
+
+### Reopen large workspaces
+
+Saturn reads large legacy SQLite checkpoints in chunks and verifies their contents before restoring sessions. If it cannot read the layout directly, it replays committed events. No manual database conversion is needed. Very long messages load on demand, so opening one for the first time may take a little longer.
+
+### Run teams and retry requests
+
+Large workspaces save changes relative to a base checkpoint. On devices with limited memory, Saturn encodes these changes in small batches to reduce peak memory use while agents work. Retrying a model request after a Host restart preserves the background context from the original request.
+
 ## v0.1.5-dev.8
 
 2026-12-15 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.8) · [Compare with v0.1.5-dev.7](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.7...v0.1.5-dev.8) · [Default 2.0](https://github.com/Saturn-Universe/Saturn/issues/240)
