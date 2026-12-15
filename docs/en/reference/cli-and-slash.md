@@ -89,7 +89,7 @@ saturn exec --permission-mode default --text "Summarize the changes in this comm
 
 ## Recover working files and review access (development preview)
 
-These commands require a development build. For dev.6 use the table above.
+These commands require v0.1.5-dev.7 or later.
 
 Open `/artifacts` in the main session. A working copy ID differs from a saved receipt ID. If a result is missing, wait for writers to stop, then run these commands from the project.
 

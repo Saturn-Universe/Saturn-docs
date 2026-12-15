@@ -8,6 +8,28 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.7
+
+2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.7) · [与 v0.1.5-dev.6 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.6...v0.1.5-dev.7) · [#239](https://github.com/Saturn-Universe/Saturn/pull/239)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.7
+```
+
+### 找回中断任务留下的文件
+
+在主会话输入 `/artifacts` 查看已保存的成果。若文件未交付，等写入停止后，运行 `saturn artifacts inventory --session SESSION_ID --details` 查找保留的工作副本。用 `saturn artifacts recover COPY_ID --file reports/summary.md --to recovered` 将文件复制到新目录。原件已经丢失时，无法从摘要还原。
+
+### 控制文件访问
+
+输入 `/permissions` 检查执行位置和审批设置。可以按任务、会话或工作区授权修改单个文件，用 `saturn permissions list` 查看授权，用 `saturn permissions revoke GRANT_ID` 撤销后续访问。Windows 原生沙箱仍需手动启用，Git 和 Python 兼容性有限。Board 已提供运行时接口，外部 Mode 界面尚未接入。
+
+### 旧工作区升级与回退
+
+新回执采用按会话筛选的文件名，加快没有成果的会话查询。旧回执仍可读取。要让旧回执也受益，请先关闭工作区 Host，再运行 `saturn artifacts upgrade`。升级保留内容和 ID，中断后可以重试。降级前请关闭 Host，用新版 CLI 运行 `saturn artifacts upgrade --legacy`。
+
+[查看恢复与授权命令](./reference/cli-and-slash)
+
 ## v0.1.5-dev.6
 
 2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.6) · [与 v0.1.5-dev.5 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.5...v0.1.5-dev.6) · [#238](https://github.com/Saturn-Universe/Saturn/pull/238)

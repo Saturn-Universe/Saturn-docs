@@ -85,9 +85,9 @@ saturn exec --permission-mode default --text "总结这次提交的改动" --jso
 
 `exec` 会持续输出任务进度；当完成门禁校验失败（`COMPLETION_UNVERIFIED` / `COMPLETION_BLOCKED`）时退出码为 `4`。任务结束后，工作区 Host 继续运行。工作区空闲时可运行 `saturn shutdown` 关闭它。
 
-## 找回工作副本和管理权限（开发分支预览）
+## 找回工作副本和管理权限（开发预览）
 
-下面的命令需要开发分支构建。已发布的 dev.6 使用上面的命令表。
+以下命令需要 v0.1.5-dev.7 或更高版本。
 
 在主会话输入 `/artifacts` 查看成果。工作副本和已保存成果使用不同的 ID。如果成果缺失，先停止写入，在项目目录运行以下命令。
 
