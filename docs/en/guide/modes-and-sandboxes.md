@@ -32,9 +32,40 @@ saturn mode remove knowledge-wiki
 
 Switch Modes inside an open session using `/mode <name>` (for example, `/mode wiki-query@1`). Each active Mode runs in its own isolated Cordis scope; calls from previous Modes to tools no longer present are automatically projected into readable historical text while preserving the original SQLite journal.
 
+## Offline native sandbox (preview)
+
+For an offline task such as summarizing a CSV, start with `saturn sandbox doctor`. It runs a temporary isolation check without a model or Docker. Windows x64 uses AppContainer. Linux and WSL 2 require a non-setuid Bubblewrap with `--disable-userns` and unprivileged user namespaces. Test each environment separately. If the check fails, keep the original Mode or use a supported container.
+
+Add the following table to your configuration once, then open a new Host for a test directory.
+
+```toml
+[modes."default@1".sandbox]
+backend = "native"
+scope = "per_run_and_worker"
+network = "none"
+```
+
+Commands run in private working copies. Use relative paths. The original project stays unchanged. Windows PowerShell starts in `Saturn:\` and Linux uses `/workspace`. A worker cannot expand the scope of a parent assignment. A native sandbox does not isolate Host plugins or MCP servers. Keep sensitive data outside the inputs. Use trusted test projects during the preview.
+
+Existing Modes keep their configuration. With `backend = "auto"`, an image, container mounts or container networking select Docker. Offline copies use the native backend. If the selected backend is unavailable, the task stops. Neither setting allows a fallback to Host execution.
+
+## Get your files back
+
+After a Run finishes, fails or is cancelled, return to the same workspace. Use a full receipt ID and an export directory that does not yet exist.
+
+```bash
+saturn artifacts list
+saturn artifacts verify <id>
+saturn artifacts export <id> --to recovered
+```
+
+Native copies collect new and modified regular files. Writable containers with `ttl` or `on_success` collect changes and the contents of `deliverables/` by default. Other writable containers collect `deliverables/`. To collect only selected top-level directories in a container, set `outputs = ["reports", "exports"]` in the sandbox table. In native mode, declared directories are collected in addition to changes.
+
+Saturn checks stored bytes against SHA-256 before confirming a delivery. Use `saturn artifacts inventory` to locate working copies when a receipt is missing. Pending output blocks cleanup, including `sandbox clean --all`. Wait for writers to stop before manual recovery. A directory alone cannot prove that an earlier file still exists. File delivery excludes deletions, links and empty directories. Back up important originals separately.
+
 ## Container Sandboxes & Isolation
 
-When a Mode defines `[modes."<ref>".sandbox]`, tool execution runs inside Saturn’s host-managed sandbox layer.
+Use Docker, gVisor or Sysbox when your Mode needs a container image or container networking.
 
 <SaturnDiagram
   name="saturn-sandbox-network"
@@ -70,7 +101,7 @@ New container sandboxes normally place their working copies in `<workspace>/.sat
 ```bash
 saturn sandbox list
 saturn sandbox clean --older-than 24
-saturn sandbox clean --all
+saturn sandbox clean --all --dry-run
 ```
 
 Configure automatic retention per Mode via `[modes."<ref>".sandbox.retention]` (`always`, `on_success`, or `ttl`).

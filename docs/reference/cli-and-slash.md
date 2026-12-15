@@ -21,7 +21,8 @@ saturn update          # 检查并安装最新版本
 | `saturn mode` | `list` · `show <name\|ref>` · `create <name>` · `check [path]` · `install <dir\|git\|github:...>` · `remove <name>` (`rm`) | 创建、校验、查看与管理本地及 Git 安装的 Mode Bundle v1（全子命令支持 `--json`） |
 | `saturn skill` | `list` · `show <name>` · `check [path]` · `add <path\|git\|github:...>` · `remove <name>` | 管理、查看详情与校验用户级 / 项目级 Agent Skills |
 | `saturn mcp` | `list` · `get` · `test` · `tools` · `add` · `add-json` · `auth` · `remove` · `trust` · `untrust` | 管理外部 MCP 服务、连通性测试、工具发现与 `.mcp.json` 信任 |
-| `saturn sandbox` | `list` · `clean [--all\|--older-than <hours>]` | 查看与清理容器沙箱及磁盘占用 |
+| `saturn sandbox` | `doctor` · `list` · `clean [--all\|--older-than <hours>]` | 检查原生隔离能力，查看与清理容器 |
+| `saturn artifacts` | `list [--session ID]` · `verify <id>` · `export <id> --to DIR` · `usage` · `inventory` | 定位工作副本、校验成果并导出到新目录 |
 | `saturn serve` | `[--bind HOST:PORT] [--tls-cert FILE --tls-key FILE] [--host-identity UID\|SID]` | 发布当前工作区的远程协作网关 |
 | `saturn access` | `invite` · `list` · `revoke` · `grant` · `revoke-scope` · `audit` · `login` | 管理远程成员角色、设备、作用域白名单与审计 |
 | `saturn --remote ALIAS steer` | `--run RUN_ID [--member MEMBER_ID] [--token-stdin] "内容"` | 从命令行向远程运行发送定向纠偏 |

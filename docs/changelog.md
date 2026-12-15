@@ -8,6 +8,22 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.6
+
+2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.6) · [与 v0.1.5-dev.5 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.5...v0.1.5-dev.6) · [#238](https://github.com/Saturn-Universe/Saturn/pull/238)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.6
+```
+
+### 任务结束后取回原件
+
+- 通过 `saturn artifacts list` 查找已保存的文件，校验内容并导出到新目录。遇到取消或重启，未通过保存校验的工作副本会继续保留。
+- Windows 和 Linux/WSL 可通过 `saturn sandbox doctor` 自检，按需试用[离线原生沙箱](./guide/modes-and-sandboxes)。原有 Mode 保留既有后端。原生沙箱内的修改需要导出才能取回。
+- 容器内路径缺失和拒绝访问会给出不同提示。团队分配参数错误不会再被误报为权限问题。
+
+[CTF Mode 历史会话修复](https://github.com/Saturn-Universe/ctf-mode/pull/5) 和 [Knowledge Wiki 空文档拦截](https://github.com/Saturn-Universe/knowledge-wiki/pull/6) 分别在各自仓库发布。需要单独更新这两个 Mode。
+
 ## v0.1.5-dev.5
 
 2026-12-15 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.5) · [与 v0.1.5-dev.4 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.4...v0.1.5-dev.5) · [#213](https://github.com/Saturn-Universe/Saturn/pull/213) · [#227](https://github.com/Saturn-Universe/Saturn/pull/227) · [#228](https://github.com/Saturn-Universe/Saturn/pull/228) · [#229](https://github.com/Saturn-Universe/Saturn/pull/229)
