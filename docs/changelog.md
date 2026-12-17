@@ -8,6 +8,32 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.11
+
+2026-12-17 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.11) · [与 v0.1.5-dev.10 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.10...v0.1.5-dev.11)
+
+Saturn Web 首次以独立 npm 包发布。只用浏览器时，安装 Web 即可。只用终端时，继续安装 CLI，无需下载前端资源。
+
+升级前，请等待运行中的任务完成，在原工作区运行 `saturn shutdown`。如果正在使用预览网关，请先运行 `saturn-web shutdown`。
+
+### 在浏览器中使用 Saturn
+
+```bash
+npm install -g @saturn-universe/web@0.1.0-dev.1
+saturn-web --open
+```
+
+在项目目录中启动后，浏览器会用一次性链接打开本地工作区。可以继续已有会话、查看执行轨迹和产物，或在设置中管理模型服务和已安装的 Mode。关闭浏览器或运行 `saturn-web shutdown` 不会中断 Host 上的任务。
+
+### 在终端中使用 Saturn
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.11
+saturn --version
+```
+
+这两个包独立编号。把上面两个版本装到同一 npm 全局目录后，也可以运行 `saturn init --start-host` 和 `saturn web --open`。同一工作区的终端和浏览器共用 Host 和会话历史。
+
 ## v0.1.5-dev.10
 
 2026-12-17 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.10) · [与 v0.1.5-dev.9 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.9...v0.1.5-dev.10)

@@ -8,6 +8,32 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.11
+
+2026-12-17 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.11) · [Compare with v0.1.5-dev.10](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.10...v0.1.5-dev.11)
+
+Saturn Web is available as a separate npm package for the first time. Browser users only need Web. Terminal users can install the CLI without downloading the frontend.
+
+Before upgrading, let active tasks finish and run `saturn shutdown` in the original workspace. If a preview gateway is running, stop it first with `saturn-web shutdown`.
+
+### In the browser
+
+```bash
+npm install -g @saturn-universe/web@0.1.0-dev.1
+saturn-web --open
+```
+
+Run the launcher in your project directory. A one-time link opens the local workspace in your browser. Resume conversations, inspect traces and artifacts, or manage model providers and installed Modes in settings. Closing the browser or running `saturn-web shutdown` leaves Host tasks running.
+
+### In the terminal
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.11
+saturn --version
+```
+
+The packages use separate version numbers. Install the two versions above in the same global npm prefix to use `saturn init --start-host` followed by `saturn web --open`. Both clients share the Host and session history in the same workspace.
+
 ## v0.1.5-dev.10
 
 2026-12-17 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.10) · [Compare with v0.1.5-dev.9](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.9...v0.1.5-dev.10)
