@@ -8,6 +8,24 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.10
+
+2026-12-17 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.10) · [Compare with v0.1.5-dev.9](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.9...v0.1.5-dev.10)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.10
+```
+
+Before upgrading, let active runs finish and run `saturn shutdown` in each workspace with an older Host. Start `saturn` again after upgrading to use the new Host.
+
+### Switch models without interrupting work
+
+Save a local configuration in `/provider` to make it available to new runs without restarting the Host. Active runs and any workers they start keep their original model configuration, credentials, and pricing. If a reload fails, the Host keeps the last working configuration. Correct the configuration and try again. Workspace profiles still take precedence over local profiles with the same name.
+
+### Delegate tasks and understand policy denials
+
+For new runs, `spawn_team` infers the parent agent and makes `reason` optional. Worker assignments no longer have a fixed character limit. Model and run budgets still apply. When a policy blocks an action, the terminal shows the reason with sensitive details redacted.
+
 ## v0.1.5-dev.9
 
 2026-12-16 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.9) · [Compare with v0.1.5-dev.8](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.8...v0.1.5-dev.9) · [#255](https://github.com/Saturn-Universe/Saturn/pull/255)
