@@ -8,6 +8,24 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.10
+
+2026-12-17 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.10) · [与 v0.1.5-dev.9 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.9...v0.1.5-dev.10)
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.10
+```
+
+升级前，等旧工作区的任务完成，在该工作区运行 `saturn shutdown`。升级后再次启动 `saturn` 即可使用新版 Host。
+
+### 切换模型时保持任务连续
+
+在 `/provider` 保存本地配置后，新任务可以使用更新后的模型，无需重启 Host。正在运行的任务和它们随后创建的 Worker 继续使用任务开始时的模型配置、凭据和计价。若新配置无法加载，Host 会保留上一份可用配置，修正后可重试。工作区内的同名配置仍优先。
+
+### 更容易分派任务和排查拒绝原因
+
+新任务调用 `spawn_team` 时，Saturn 自动识别发起委派的代理，`reason` 可省略。子任务说明不再有固定字符上限，模型和任务预算仍然生效。遇到策略拒绝时，终端会显示经过脱敏的原因。
+
 ## v0.1.5-dev.9
 
 2026-12-16 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.9) · [与 v0.1.5-dev.8 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.8...v0.1.5-dev.9) · [#255](https://github.com/Saturn-Universe/Saturn/pull/255)
