@@ -8,6 +8,31 @@ next: false
 
 [Install and upgrade](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.12
+
+2026-12-21 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.12) · [Compare with v0.1.5-dev.11](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.11...v0.1.5-dev.12)
+
+Let active tasks finish, then run `saturn shutdown` in the original workspace. Stop a standalone Web gateway first with `saturn-web shutdown`.
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.12
+saturn --version
+```
+
+Browser users can install `npm install -g @saturn-universe/web@0.1.0-dev.2` independently.
+
+### Connect a model and check quota
+
+- Search for GLM in `/provider` and select a Coding Plan or pay-as-you-go account from Zhipu or Z.AI. For example, run `saturn provider add zai-coding` for the international Coding Plan. [GLM setup](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/glm.md)
+- `/model` shows remaining quota on official single-key Zhipu and Z.AI Coding Plan and OpenCode Go endpoints. `/model --info` shows model limits, sources and default reasoning settings. An unavailable quota service does not prevent selection.
+- Custom models can use public catalog metadata. Use `--offline` to skip network access. A model test uses the effective reasoning settings and can retry once when reasoning exhausts the output budget.
+
+### Multi-agent runs and recovery
+
+- Configure multiple credentials or opt into a [pool of compatible endpoints](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/model-pools.md). Before output starts, a rate-limited attempt can switch to a healthy member immediately. If all members are cooling down, retries respect the earliest recovery time, attempt limits and deadlines.
+- Coordinators and workers share [reasoning effort selection](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/reasoning.md). Automatic failover stops after partial output to avoid duplicate work.
+- Context compaction tries a structured summary first and falls back to text when needed.
+
 ## v0.1.5-dev.11
 
 2026-12-17 · Development preview · npm `dev` · [Downloads and release notes](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.11) · [Compare with v0.1.5-dev.10](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.10...v0.1.5-dev.11)

@@ -8,6 +8,31 @@ next: false
 
 [安装与升级](./guide/quickstart) · [GitHub Releases](https://github.com/Saturn-Universe/Saturn/releases)
 
+## v0.1.5-dev.12
+
+2026-12-21 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.12) · [与 v0.1.5-dev.11 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.11...v0.1.5-dev.12)
+
+升级前，等待当前任务完成，在原工作区运行 `saturn shutdown`。如果使用独立 Web，先运行 `saturn-web shutdown`。
+
+```bash
+npm install -g @saturn-universe/cli@0.1.5-dev.12
+saturn --version
+```
+
+浏览器用户可单独安装 `npm install -g @saturn-universe/web@0.1.0-dev.2`。
+
+### 连接模型并查看额度
+
+- 在 `/provider` 搜索 GLM，按账号选择智谱或 Z.AI 的 Coding Plan 或按量服务。国内套餐也可以运行 `saturn provider add zhipu-coding`。[GLM 接入指南](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/glm.md)
+- `/model` 显示当前订阅的剩余额度，`/model --info` 展示模型限制、来源和默认推理参数。支持智谱、Z.AI Coding Plan 和 OpenCode Go 的官方单密钥端点。额度暂时不可用时仍可切换模型。
+- 自定义模型可从公开目录补全参数。使用 `--offline` 可完全离线添加。连接测试会采用实际推理能力，确认推理耗尽输出预算时最多增加一次请求。
+
+### 多 Agent 运行与恢复
+
+- 可以给同一服务配置多个密钥，或将兼容的服务显式组成[模型池](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/model-pools.md)。输出开始前遇到限流时，优先切换到健康成员。所有成员冷却时按最早恢复时间重试，仍受任务时限和尝试次数限制。
+- 主 Agent 和 Worker 使用相同的[推理档位解析规则](https://github.com/Saturn-Universe/Saturn/blob/v0.1.5-dev.12/docs/reasoning.md)。部分输出中断时停止自动切换，避免重复执行。
+- 上下文压缩优先尝试结构化摘要，必要时回退到文本。
+
 ## v0.1.5-dev.11
 
 2026-12-17 · 开发预览 · npm `dev` · [下载与发行说明](https://github.com/Saturn-Universe/Saturn/releases/tag/v0.1.5-dev.11) · [与 v0.1.5-dev.10 比较](https://github.com/Saturn-Universe/Saturn/compare/v0.1.5-dev.10...v0.1.5-dev.11)
