@@ -11,7 +11,7 @@
 
 ### 2. When do I need Docker?
 
-The built-in `default@1` Mode runs directly on the host without Docker. You only need Docker when running Modes configured with a container backend (`docker`, `gvisor`, or `sysbox`), such as `ctf@1`. If a Mode expects the short tag `saturn-sandbox:latest`, tag the pulled image:
+The built-in `default@1` Mode runs directly on the host without Docker. You only need Docker when running Modes configured with a container backend (`docker`, `gvisor`, or `sysbox`), such as `arena@1`. If a Mode expects the short tag `saturn-sandbox:latest`, tag the pulled image:
 
 ```bash
 docker tag ghcr.io/saturn-universe/saturn/saturn-sandbox:latest saturn-sandbox:latest

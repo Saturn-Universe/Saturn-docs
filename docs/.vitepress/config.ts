@@ -56,7 +56,7 @@ export default defineConfig({
             text: '生态仓库',
             items: [
               { text: 'Saturn 核心运行时', link: 'https://github.com/Saturn-Universe/Saturn' },
-              { text: 'CTF Mode (ctf@1)', link: 'https://github.com/Saturn-Universe/ctf-mode' },
+              { text: 'Arena Mode (arena@1)', link: 'https://github.com/Saturn-Universe/arena-mode' },
               { text: 'Knowledge Wiki', link: 'https://github.com/Saturn-Universe/knowledge-wiki' },
             ],
           },
@@ -131,7 +131,7 @@ export default defineConfig({
             text: 'Ecosystem',
             items: [
               { text: 'Saturn Core Runtime', link: 'https://github.com/Saturn-Universe/Saturn' },
-              { text: 'CTF Mode (ctf@1)', link: 'https://github.com/Saturn-Universe/ctf-mode' },
+              { text: 'Arena Mode (arena@1)', link: 'https://github.com/Saturn-Universe/arena-mode' },
               { text: 'Knowledge Wiki', link: 'https://github.com/Saturn-Universe/knowledge-wiki' },
             ],
           },

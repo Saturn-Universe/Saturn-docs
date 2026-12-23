@@ -4,7 +4,7 @@
 
 Saturn 核心内置 `default@1` 用于通用开发；领域工作流以独立的 **Mode Bundle v1** 仓库分发：
 
-- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)**（`ctf@1`）：从核心迁出的安全竞赛扩展包，提供 3D 实时看板、按题归集记录与证据、CTFd / GZCTF / CTF Plus 平台联动以及与 `knowledge-wiki` 的自动脱敏沉淀闭环；使用 Docker 并为每个 worker 分配独立容器。
+- **[Arena Mode](https://github.com/Saturn-Universe/arena-mode)**（`arena@1`）：通用比赛与综合攻防扩展包，提供实时看板、按题归集记录与证据、内置 CTFd / GZCTF / CTF Plus 与可插拔一次性平台适配器（声明式 JSON / Contract v1 `.mjs`），以及与 `knowledge-wiki` 的自动脱敏沉淀闭环；使用 Docker 并为每个 worker 分配独立容器。
 - **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)**（`wiki-build@1` / `wiki-query@1` / `wiki-verify@1` / `wiki-dream@1`）：用原始资料构建本地知识库，支持双阶段审核与定期自整理，并能从查询结果追溯到原始来源。
 
 ### 让两个项目共用一个 Wiki

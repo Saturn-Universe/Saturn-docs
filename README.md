@@ -4,7 +4,7 @@ Official bilingual documentation site for [Saturn](https://github.com/Saturn-Uni
 
 - **Live site (GitHub Pages)**: `https://saturn-universe.github.io/Saturn-docs/`
 - **Core runtime**: [Saturn-Universe/Saturn](https://github.com/Saturn-Universe/Saturn)
-- **Official Mode bundles**: [ctf-mode](https://github.com/Saturn-Universe/ctf-mode) · [knowledge-wiki](https://github.com/Saturn-Universe/knowledge-wiki)
+- **Official Mode bundles**: [arena-mode](https://github.com/Saturn-Universe/arena-mode) · [knowledge-wiki](https://github.com/Saturn-Universe/knowledge-wiki)
 
 ## Local Development
 

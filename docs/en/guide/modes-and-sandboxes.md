@@ -4,7 +4,7 @@
 
 Saturn ships with `default@1` for general development and distributes domain workflows as standalone **Mode Bundle v1** repositories:
 
-- **[CTF Mode](https://github.com/Saturn-Universe/ctf-mode)** (`ctf@1`): extracted from core into a dedicated competition bundle with a 3D live web board, per-challenge notes and evidence, CTFd / GZCTF / CTF Plus integration, and an automated redacted knowledge loop with `knowledge-wiki`. Uses Docker with a dedicated container per worker.
+- **[Arena Mode](https://github.com/Saturn-Universe/arena-mode)** (`arena@1`): universal competition & offensive orchestration bundle with a live web board, per-challenge notes and evidence, built-in CTFd / GZCTF / CTF Plus plus pluggable disposable platform adapters (declarative JSON / Contract v1 `.mjs`), and an automated redacted knowledge loop with `knowledge-wiki`. Uses Docker with a dedicated container per worker.
 - **[Knowledge Wiki](https://github.com/Saturn-Universe/knowledge-wiki)** (`wiki-build@1` / `wiki-query@1` / `wiki-verify@1` / `wiki-dream@1`): builds a local wiki from source documents with two-stage verification, periodic dream consolidation, and source-traceable answers.
 
 ### Use one Wiki in two projects

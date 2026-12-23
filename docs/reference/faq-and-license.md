@@ -11,7 +11,7 @@
 
 ### 2. 什么时候需要 Docker？
 
-内置 `default@1` 直接在宿主机上运行，不需要 Docker。只有运行配置了 `docker` / `gvisor` / `sysbox` 后端的 Mode（如 `ctf@1`）时才需要启动 Docker 并拉取对应镜像。如果 Mode 使用短镜像名 `saturn-sandbox:latest`，可对安装脚本拉取的镜像打标签：
+内置 `default@1` 直接在宿主机上运行，不需要 Docker。只有运行配置了 `docker` / `gvisor` / `sysbox` 后端的 Mode（如 `arena@1`）时才需要启动 Docker 并拉取对应镜像。如果 Mode 使用短镜像名 `saturn-sandbox:latest`，可对安装脚本拉取的镜像打标签：
 
 ```bash
 docker tag ghcr.io/saturn-universe/saturn/saturn-sandbox:latest saturn-sandbox:latest
